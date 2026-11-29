@@ -9,9 +9,9 @@
 
 | 命令 | 用途 | 必填 |
 |------|------|------|
-| `pracmocli auth login` | 签发绑定码并打印授权 URL（前后空白、无引号，10 秒内） | 无 |
+| `pracmocli auth login --agent <agent-id>` | 签发绑定码并打印授权 URL（前后空白、无引号，10 秒内） | 无 |
 | `pracmocli auth status` | 登录态检查（无副作用、幂等）；已登录时输出含 `"logged in"` | 无 |
-| `pracmocli auth logout` | 撤销绑定并清理本地凭证（幂等，未登录也返回 0） | 无 |
+| `pracmocli auth logout --agent <agent-id>` | 撤销绑定并清理本地凭证（幂等，未登录也返回 0） | 无 |
 | `pracmocli tracks list [keyword]` | 列出 active 甲程（`state=active&pageSize=100`） | 无 |
 | `pracmocli collections list <trackId>` | 列出练习册 | trackId |
 | `pracmocli collections create <trackId> <file>` | 新建练习册（JSON：`name`/`clientRequestId`/可选 `description`） | trackId + file |
@@ -42,7 +42,7 @@
 |----|------|------|
 | 0 | 成功 | 解析 stdout JSON |
 | 1 | 参数/用法错误 | 查看 `pracmocli help` |
-| 2 | 未登录/凭证失效 | 引导 `pracmocli auth login` |
+| 2 | 未登录/凭证失效 | 引导 `pracmocli auth login --agent <agent-id>` |
 | 3 | 业务错误（后端 4xx 非冲突） | 按 stderr 错误信息恢复 |
 | 4 | 网络/超时 | **相同 `clientRequestId` 与相同 JSON** 重试 |
 | 5 | 冲突（409 幂等冲突） | 内容未改核对结果；内容已改则换新 ID |
@@ -64,7 +64,7 @@
 | `PRACMO_OPEN_API_BASE` | `https://apis.pracmo.com/open/v1` | 后端地址 |
 | `PRACMO_ENV` | `prod` | 预设档：`prod`（国内生产）/ `pre`（国内预发）/ `global`（海外生产）/ `local` |
 | `PRACMO_API_KEY` | 空 | API Key（优先于凭据文件） |
-| `PRACMO_CREDENTIALS_DIR` | `~/.pracmo` | 凭证目录（0600，跨重启有效，按环境隔离为 `credentials.<env>.json`） |
+| `PRACMO_CREDENTIALS_DIR` | `~/.pracmo` | 凭证目录（0600，跨重启有效，按 Agent 及 API 地址隔离） |
 | `PRACMO_HTTP_TIMEOUT_SECONDS` | 30 | HTTP 超时 |
 | `PRACMO_LOG_LEVEL` | `info` | 日志级别 `debug`/`info`/`warn`/`error` |
 | `PRACMO_OSS_ENDPOINT` / `PRACMO_OSS_BUCKET` | 取自后端 STS | 仅联调覆盖（如本地 minio） |

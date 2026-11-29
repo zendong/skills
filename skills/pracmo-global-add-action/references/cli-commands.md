@@ -9,9 +9,9 @@ All business commands print JSON to stdout (`exit 0` on success); error messages
 
 | Command | Purpose | Required |
 |------|------|------|
-| `pracmocli auth login` | Issue a binding code and print the authorization URL (no leading/trailing whitespace, no quotes, within 10 seconds) | none |
+| `pracmocli auth login --agent <agent-id>` | Issue a binding code and print the authorization URL (no leading/trailing whitespace, no quotes, within 10 seconds) | none |
 | `pracmocli auth status` | Login state check (no side effects, idempotent); the output contains `"logged in"` when logged in | none |
-| `pracmocli auth logout` | Revoke the binding and clear local credentials (idempotent, returns 0 even when not logged in) | none |
+| `pracmocli auth logout --agent <agent-id>` | Revoke the binding and clear local credentials (idempotent, returns 0 even when not logged in) | none |
 | `pracmocli tracks list [keyword]` | List active tracks (`state=active&pageSize=100`) | none |
 | `pracmocli collections list <trackId>` | List exercise collections | trackId |
 | `pracmocli collections create <trackId> <file>` | Create an exercise collection (JSON: `name`/`clientRequestId`/optional `description`) | trackId + file |
@@ -42,7 +42,7 @@ All business commands print JSON to stdout (`exit 0` on success); error messages
 |----|------|----------|
 | 0 | Success | Parse the stdout JSON |
 | 1 | Argument/usage error | Check `pracmocli help` |
-| 2 | Not logged in / credentials expired | Guide the user to `pracmocli auth login` |
+| 2 | Not logged in / credentials expired | Guide the user to `pracmocli auth login --agent <agent-id>` |
 | 3 | Business error (backend 4xx non-conflict) | Recover according to the stderr error message |
 | 4 | Network/timeout | Retry with the **same `clientRequestId` and the same JSON** |
 | 5 | Conflict (409 idempotency conflict) | Content unchanged → check the earlier result; content changed → use a new ID |
@@ -64,7 +64,7 @@ Priority: command-line flags > environment variables > preset > built-in default
 | `PRACMO_OPEN_API_BASE` | `https://apis.pracmo.app/open/v1` | Backend address |
 | `PRACMO_ENV` | `prod` | Preset: `prod` (China production) / `pre` (China pre-release) / `global` (global production) / `local` |
 | `PRACMO_API_KEY` | empty | API Key (takes priority over the credentials file) |
-| `PRACMO_CREDENTIALS_DIR` | `~/.pracmo` | Credentials directory (0600, valid across restarts, isolated per environment as `credentials.<env>.json`) |
+| `PRACMO_CREDENTIALS_DIR` | `~/.pracmo` | Credentials directory (0600, valid across restarts, isolated by Agent and API address) |
 | `PRACMO_HTTP_TIMEOUT_SECONDS` | 30 | HTTP timeout |
 | `PRACMO_LOG_LEVEL` | `info` | Log level `debug`/`info`/`warn`/`error` |
 | `PRACMO_OSS_ENDPOINT` / `PRACMO_OSS_BUCKET` | taken from backend STS | Integration overrides only (such as a local minio) |

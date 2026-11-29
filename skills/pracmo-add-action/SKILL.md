@@ -17,7 +17,7 @@ user-invocable: true
 
 ## 强制前置：读取并选择甲程
 
-调用 `GET /open/v1/learning-tracks?state=active&pageSize=100`（用 `pracmocli --env prod tracks list`）；`pracmocli` 安装：`npm install -g @pracmo/pracmo-cli`（无 Python/Pillow/oss2 依赖）。先确认登录：`pracmocli --env prod auth status`，或以环境变量 `PRACMO_API_KEY` 提供 Key。未登录时提示用户运行 `pracmocli --env prod auth login`（或到 `https://www.pracmo.com/app/api-key` 获取 Key）；不要让用户把 Key 发到聊天里。
+调用 `GET /open/v1/learning-tracks?state=active&pageSize=100`（用 `pracmocli --env prod tracks list`）；`pracmocli` 安装：`npm install -g @pracmo/pracmo-cli`（无 Python/Pillow/oss2 依赖）。先确认登录：`pracmocli --env prod auth status`，或以环境变量 `PRACMO_API_KEY` 提供 Key。未登录时提示用户运行 `pracmocli --env prod auth login --agent <agent-id>`（或到 `https://www.pracmo.com/app/api-key` 获取 Key）；不要让用户把 Key 发到聊天里。
 
 ```bash
 pracmocli --env prod tracks list "甲程关键词"
@@ -207,7 +207,9 @@ pracmocli --env prod actions add <trackId> output/<slug>/action.json
 - 同一内容重试保持相同 `clientRequestId` 和最终 JSON；相同 ID 换内容会冲突。
 - 🛑 用户只要求草稿时保存/展示草稿并停止，不上传、不调用创建接口。
 - 成功后报告甲程、`trackId`、行动标题、`actionId`、模式和图片数，并说明行动默认「已暂停」；内容归用户所有、后续可自行推进公开。
-- **创建完成后的固定提醒**：告知用户行动已在「<甲程名>」中创建但默认暂停，需要到练成 App「甲程详情 → 行动」，打开该行动并点击「开启」后才会开始打卡与提醒。若用户表示开启完成或要求重新创建，再继续后续操作。
+- **创建完成后的固定提醒**（适用于四种行动，批量可合并提醒一次）：
+  > 「<行动名>」已添加到「<甲程名>」，新建行动默认是「已暂停」。请在练成 App 打开「甲程详情 → 行动 → 已暂停」，检查行动内容、打卡时间和提醒设置，确认无误后手动点击「恢复行动」。恢复后才会开始安排打卡，并按你的提醒设置发送打卡通知。
+  不替用户恢复行动；仅生成草稿或提交结果未确认时，不声称已创建。
 - 甲程不存在、已结束或不属于当前用户时停止；不要自动改投其他甲程。
 
 ## 红线（绝不做）
@@ -227,7 +229,7 @@ pracmocli --env prod actions add <trackId> output/<slug>/action.json
 |----|------|----------|
 | 0 | 成功 | 解析 stdout JSON |
 | 1 | 参数/用法错误 | 查看 `pracmocli help` 后修正命令；不要改 JSON 内容 |
-| 2 | 未登录/凭证失效 | 引导用户 `pracmocli --env prod auth login`（或到 `https://www.pracmo.com/app/api-key` 取 Key） |
+| 2 | 未登录/凭证失效 | 引导用户 `pracmocli --env prod auth login --agent <agent-id>`（或到 `https://www.pracmo.com/app/api-key` 取 Key） |
 | 3 | 业务错误（后端 4xx 非冲突） | 按 stderr 错误信息处理；甲程越权或已结束时重新读取列表让用户重新确认 |
 | 4 | 网络/超时 | **用相同 `clientRequestId` 与完全相同的 JSON 重试**，不得生成新 ID |
 | 5 | 冲突（409 幂等冲突） | 内容未改 → 核对此前结果；内容已实质修改 → 生成新 `clientRequestId` |

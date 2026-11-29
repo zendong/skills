@@ -1,0 +1,107 @@
+from pathlib import Path
+import re
+import unittest
+
+
+SKILL = Path(__file__).resolve().parents[1] / "skills" / "pracmo-companion"
+AGENT_CLI = 'pracmocli --env prod --agent "$AGENT_ID" '
+
+
+class CompanionContract(unittest.TestCase):
+    def test_deferred_feedback_is_outside_domestic_package(self):
+        for path in SKILL.rglob("*.md"):
+            body = path.read_text(encoding="utf-8")
+            with self.subTest(path=path.relative_to(SKILL)):
+                self.assertNotIn("learning-feedback.md", body)
+                self.assertNotRegex(body, r"\bfeedback (add|list)\b")
+
+    def test_has_one_domestic_entry_and_uses_scoped_read_commands(self):
+        body = (SKILL / "SKILL.md").read_text()
+        self.assertRegex(body, r"(?m)^name: pracmo-companion$")
+        self.assertNotIn("pracmo.app", body)
+        self.assertNotIn("--env global", body)
+        self.assertIn("Pracmo Companion", (SKILL / "agents" / "openai.yaml").read_text())
+        commands = re.findall(r"(?m)^pracmocli .+$", body)
+        self.assertGreaterEqual(len(commands), 4)
+        for command in commands:
+            self.assertIn("--env prod", command)
+            self.assertIn("--agent", command)
+        self.assertIn("tracks context", body)
+        self.assertIn("unknown", body.lower())
+
+    def test_routes_to_three_complete_in_package_creation_workflows(self):
+        entry = (SKILL / "SKILL.md").read_text()
+        operations = {
+            "exercise": ("collections list", "collections create", "validate collection",
+                         "exercises add", "exercises image-replace", "validate replace-image"),
+            "action": ("actions add", "actions get", "actions lookup"),
+            "checklist": ("checklists add", "checklists get", "checklists lookup"),
+        }
+        for kind, commands in operations.items():
+            with self.subTest(kind=kind):
+                relative = f"references/{kind}/workflow.md"
+                self.assertIn(relative, entry)
+                workflow = SKILL / relative
+                self.assertTrue(workflow.is_file(), relative)
+                text = workflow.read_text()
+                for command in commands + ("images compress", "images validate", "images finalize"):
+                    self.assertIn(AGENT_CLI + command, text)
+                self.assertIn("clientRequestId", text)
+                self.assertTrue((workflow.parent / f"{kind}-json-contract.md").is_file())
+
+    def test_action_creation_handoff_requires_user_to_review_and_resume(self):
+        entry = (SKILL / "SKILL.md").read_text(encoding="utf-8")
+        for instruction in ("任何类型的行动确认创建成功后", "用户可见的答复", "不要替用户恢复"):
+            self.assertIn(instruction, entry)
+
+        workflow = (SKILL / "references" / "action" / "workflow.md").read_text(encoding="utf-8")
+        for instruction in ("甲程详情 → 行动 → 已暂停", "检查行动内容、打卡时间和提醒设置",
+                            "确认无误后手动点击「恢复行动」", "按你的提醒设置发送打卡通知"):
+            self.assertIn(instruction, workflow)
+
+    def test_local_reference_links_and_agent_cli_examples_stay_inside_package(self):
+        for path in SKILL.rglob("*.md"):
+            with self.subTest(path=path.relative_to(SKILL)):
+                text = path.read_text()
+                self.assertNotRegex(text, r"pracmo-add-(action|checklist|exercise)|\bPRACMO_API_KEY\b|\bworkbuddy\b")
+                for target in re.findall(r"\]\(([^) ]+)\)", text):
+                    if "://" in target or target.startswith("#"):
+                        continue
+                    resolved = (path.parent / target.split("#")[0]).resolve()
+                    self.assertTrue(resolved.is_relative_to(SKILL))
+                    self.assertTrue(resolved.is_file(), target)
+                for command in re.findall(r"(?m)^pracmocli .+$", text):
+                    self.assertTrue(command.startswith(AGENT_CLI), command)
+
+    def test_exercise_readback_uses_agent_scoped_cli(self):
+        readback = SKILL / "references" / "exercise" / "read-back-and-migration.md"
+        self.assertTrue(readback.is_file())
+        text = readback.read_text()
+        self.assertIn(AGENT_CLI + "exercises get", text)
+        self.assertIn(AGENT_CLI + "exercises questions", text)
+        self.assertIn(AGENT_CLI + "exercises record", text)
+        self.assertIn(AGENT_CLI + "exercises lookup", text)
+        self.assertIn(AGENT_CLI + "exercises sources", text)
+        self.assertIn("revisionId", text)
+        self.assertIn("options[].explanation", text)
+        workflow = (readback.parent / "workflow.md").read_text()
+        for field in ("collections lookup", "exerciseCount", "questionCount"):
+            self.assertIn(field, workflow)
+
+    def test_explore_source_uses_selected_collection_and_recovers_real_receipt(self):
+        reference = SKILL / "references" / "explore"
+        workflow = (reference / "workflow.md").read_text(encoding="utf-8")
+        for command in ("explore-collections list", "explore-collections create", "explore-collections lookup",
+                        "explores list", "explores add", "explores get", "explores move", "explores lookup", "explores practices",
+                        "materials prepare", "materials get"):
+            self.assertIn(AGENT_CLI + command, workflow)
+        for field in ("collectionId", "exploreId", "preparedRevisionId", "succeeded", "not_found", "gone",
+                      "fromCollectionId", "appDeepLink", "lastOpenedAt", "readConfirmedAt"):
+            self.assertIn(field, workflow)
+        contract = (reference / "explore-json-contract.md").read_text(encoding="utf-8")
+        self.assertIn('"schemaVersion": "pracmo-track-explore@v1"', contract)
+        self.assertIn('"contentMode": "source_import"', contract)
+
+
+if __name__ == "__main__":
+    unittest.main()

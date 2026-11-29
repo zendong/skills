@@ -20,7 +20,7 @@ Before starting you MUST read in full:
 
 ## Mandatory Prerequisite: Confirm the Track + Exercise Collection
 
-Before writing questions, confirm login: run `pracmocli --env global auth status`, or supply the Key through the environment variable `PRACMO_API_KEY`. When not logged in, tell the user to run `pracmocli --env global auth login` (or get a Key at `https://www.pracmo.app/app/api-key`); do not let the user send the Key into the chat. Installing `pracmocli`: `npm install -g @pracmo/pracmo-cli` (no Python/Pillow/oss2 dependencies).
+Before writing questions, confirm login: run `pracmocli --env global auth status`, or supply the Key through the environment variable `PRACMO_API_KEY`. When not logged in, tell the user to run `pracmocli --env global auth login --agent <agent-id>` (or get a Key at `https://www.pracmo.app/app/api-key`); do not let the user send the Key into the chat. Installing `pracmocli`: `npm install -g @pracmo/pracmo-cli` (no Python/Pillow/oss2 dependencies).
 
 Troubleshooting prerequisite:
 - API Keys are **not interchangeable** across environments (prod/pre/global): on `invalid API key`, first run `pracmocli --env global doctor` to check `baseUrl`.
@@ -294,7 +294,7 @@ Write operations are **not retried automatically** by default. Before submitting
 |----|------|----------|
 | 0 | Success | Parse the stdout JSON |
 | 1 | Argument/usage error | Check `pracmocli help` and then fix the command; do not change the JSON content |
-| 2 | Not logged in / credentials expired | Guide the user to `pracmocli --env global auth login` (or get a Key at `https://www.pracmo.app/app/api-key`); do not let the user send the Key into the chat |
+| 2 | Not logged in / credentials expired | Guide the user to `pracmocli --env global auth login --agent <agent-id>` (or get a Key at `https://www.pracmo.app/app/api-key`); do not let the user send the Key into the chat |
 | 3 | Business error (backend 4xx non-conflict) | Handle according to the stderr error message; when the track/collection is unauthorized or deleted, re-read the list and have the user confirm again |
 | 4 | Network/timeout | **Retry with the same `clientRequestId` and exactly the same JSON**; you MUST NOT generate a new ID |
 | 5 | Conflict (409 idempotency conflict) | Content unchanged → check the earlier result; content substantially modified → generate a new `clientRequestId` |

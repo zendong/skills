@@ -9,9 +9,9 @@
 
 | 命令 | 用途 | 必填 |
 |------|------|------|
-| `pracmocli auth login` | 签发绑定码并打印授权 URL（前后空白、无引号，10 秒内） | 无 |
+| `pracmocli auth login --agent <agent-id>` | 签发绑定码并打印授权 URL（前后空白、无引号，10 秒内） | 无 |
 | `pracmocli auth status` | 登录态检查（无副作用、幂等）；已登录时输出含 `"logged in"` | 无 |
-| `pracmocli auth logout` | 撤销绑定并清理本地凭证（幂等，未登录也返回 0） | 无 |
+| `pracmocli auth logout --agent <agent-id>` | 撤销绑定并清理本地凭证（幂等，未登录也返回 0） | 无 |
 | `pracmocli tracks list [keyword]` | 列出 active 甲程（`state=active&pageSize=100`） | 无 |
 | `pracmocli collections list <trackId>` | 列出练习册 | trackId |
 | `pracmocli collections create <trackId> <file>` | 新建练习册（JSON：`name`/`clientRequestId`/可选 `description`） | trackId + file |
@@ -42,7 +42,7 @@
 |----|------|------|
 | 0 | 成功 | 解析 stdout JSON |
 | 1 | 参数/用法错误 | 查看 `pracmocli help` |
-| 2 | 未登录/凭证失效 | 引导 `pracmocli auth login` |
+| 2 | 未登录/凭证失效 | 引导 `pracmocli auth login --agent <agent-id>` |
 | 3 | 业务错误（后端 4xx 非冲突） | 按 stderr 错误信息恢复 |
 | 4 | 网络/超时 | **相同 `clientRequestId` 与相同 JSON** 重试 |
 | 5 | 冲突（409 幂等冲突） | 内容未改核对结果；内容已改则换新 ID |
@@ -64,7 +64,7 @@
 | `PRACMO_OPEN_API_BASE` | `https://apis.pracmo.com/open/v1` | 后端地址 |
 | `PRACMO_ENV` | `prod` | 预设档：`prod`（国内生产）/ `pre`（国内预发）/ `global`（海外生产）/ `local` |
 | `PRACMO_API_KEY` | 空 | API Key（优先于凭据文件） |
-| `PRACMO_CREDENTIALS_DIR` | `~/.pracmo` | 凭证目录（0600，跨重启有效，按环境隔离为 `credentials.<env>.json`） |
+| `PRACMO_CREDENTIALS_DIR` | `~/.pracmo` | 凭证目录（0600，跨重启有效，按 Agent 及 API 地址隔离） |
 | `PRACMO_HTTP_TIMEOUT_SECONDS` | 120 | HTTP 超时；`exercises add` 等写命令实测可能超过 30s |
 | `PRACMO_LOG_LEVEL` | `info` | 日志级别 `debug`/`info`/`warn`/`error` |
 | `PRACMO_OSS_ENDPOINT` / `PRACMO_OSS_BUCKET` | 取自后端 STS | 仅联调覆盖（如本地 minio）。**生产无需设置**：直传 URL 由 CLI 拼成 `https://<bucket>.<endpoint>/<key>` |
@@ -97,5 +97,6 @@
 | 回读时发现 options 没有 `explanation` | 读接口把逐选项解析**动态组合**成题目级 `question.explanation`，这是设计行为 | 按 `references/read-back-and-migration.md` 的组合规则逐题比对，不要误报解析丢失 |
 | 旧 manifest 迁移到当前合同被 `images validate --stage reviewed` 拒 | asset 缺 `sourceType`（primary/official/standard/peer_reviewed/reputable_secondary） | 补上再校验 |
 | 公开详情接口拿不到答案/解析 | 公开预览只给 options 字符串 | 用源提交包或管理端；不要从公开详情反推 |
+| `validate exercise` 报 concept 覆盖不足（退出码 6） | 「知识点双覆盖」硬门禁：每个 `concept` 需 ≥2 题且跨 ≥2 个 Bloom 层级 | 给该知识点补题，或拆分／合并知识点；见 SKILL.md「知识点覆盖硬规则」 |
 
 > 回读审计、同区内换环境/换账号重提、公开内容与源包的关系详见 `references/read-back-and-migration.md`。

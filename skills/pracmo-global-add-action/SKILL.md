@@ -17,7 +17,7 @@ Before starting, read `references/action-json-contract.md` in full. When follow-
 
 ## Mandatory Prerequisite: Read and Select a Track
 
-Call `GET /open/v1/learning-tracks?state=active&pageSize=100` (with `pracmocli --env global tracks list`); installing `pracmocli`: `npm install -g @pracmo/pracmo-cli` (no Python/Pillow/oss2 dependencies). Confirm login first: `pracmocli --env global auth status`, or supply the Key through the environment variable `PRACMO_API_KEY`. When not logged in, tell the user to run `pracmocli --env global auth login` (or get a Key at `https://www.pracmo.app/app/api-key`); do not let the user send the Key into the chat.
+Call `GET /open/v1/learning-tracks?state=active&pageSize=100` (with `pracmocli --env global tracks list`); installing `pracmocli`: `npm install -g @pracmo/pracmo-cli` (no Python/Pillow/oss2 dependencies). Confirm login first: `pracmocli --env global auth status`, or supply the Key through the environment variable `PRACMO_API_KEY`. When not logged in, tell the user to run `pracmocli --env global auth login --agent <agent-id>` (or get a Key at `https://www.pracmo.app/app/api-key`); do not let the user send the Key into the chat.
 
 ```bash
 pracmocli --env global tracks list "track keyword"
@@ -207,7 +207,9 @@ This endpoint creates the action **paused** by default: no check-in occurrences 
 - Retrying the same content keeps the same `clientRequestId` and final JSON; reusing the same ID with different content conflicts.
 - 🛑 When the user only asks for a draft, save/display the draft and stop; do not upload and do not call the creation endpoint.
 - After success, report the track, `trackId`, action title, `actionId`, mode and image count, and note that the action starts **paused**; the content belongs to the user and may later be promoted to public.
-- **Mandatory post-creation reminder**: tell the user the action was created in the "<track name>" track but starts paused, and that they need to open the Pracmo app ("Track detail → Action"), open this action and tap **Enable** before check-ins and reminders start. Only continue further operations after the user confirms they enabled it or asks you to recreate it.
+- **Mandatory post-creation reminder** (all four action types; give one shared reminder for a batch):
+  > “<Action title>” was added to “<Track name>” and starts **Paused**. In the Pracmo app, go to **Track detail → Actions → Paused**, review the action, check-in schedule, and reminder settings, then tap **Resume** yourself. Check-ins will start on the action’s schedule after you resume it, and you’ll get check-in notifications according to your reminder settings.
+  Do not resume the action for the user. Do not claim creation succeeded if you only prepared a draft or the result is unconfirmed.
 - Stop when the track does not exist, has ended, or does not belong to the current user; do not automatically submit to another track.
 
 ## Red Lines (Never Do)
@@ -227,7 +229,7 @@ Write operations are **not retried automatically** by default. Before submitting
 |----|------|----------|
 | 0 | Success | Parse the stdout JSON |
 | 1 | Argument/usage error | Check `pracmocli help` and then fix the command; do not change the JSON content |
-| 2 | Not logged in / credentials expired | Guide the user to `pracmocli --env global auth login` (or get a Key at `https://www.pracmo.app/app/api-key`) |
+| 2 | Not logged in / credentials expired | Guide the user to `pracmocli --env global auth login --agent <agent-id>` (or get a Key at `https://www.pracmo.app/app/api-key`) |
 | 3 | Business error (backend 4xx non-conflict) | Handle according to the stderr error message; when the track is unauthorized or has ended, re-read the list and have the user confirm again |
 | 4 | Network/timeout | **Retry with the same `clientRequestId` and exactly the same JSON**; you MUST NOT generate a new ID |
 | 5 | Conflict (409 idempotency conflict) | Content unchanged → check the earlier result; content substantially modified → generate a new `clientRequestId` |

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Pracmo Add Checklist"
+  short_description: "Add a runnable Checklist to an existing Pracmo Track"
+  default_prompt: "Use $pracmo-global-add-checklist to find one of my existing Pracmo Tracks and add a Checklist. Keep every item a checkable yes/no statement, ground factual limits and document requirements in opened authoritative sources, and when images are needed verify item position, text, numbers and consistency, then upload to the account practiceAssets prefix and finalize HTTPS URLs before creation."

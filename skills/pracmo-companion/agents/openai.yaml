@@ -1,0 +1,4 @@
+interface:
+  display_name: "Pracmo Companion"
+  short_description: "接续甲程，收集见闻，添加练习、行动和清单"
+  default_prompt: "用 $pracmo-companion 看看我甲程里的进展，建议接下来可以看什么、练什么、做什么。"

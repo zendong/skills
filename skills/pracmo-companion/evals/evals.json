@@ -1,0 +1,41 @@
+{
+  "skill_name": "pracmo-companion",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "帮我看一下练成里的 Python 甲程学到哪了。只查进展，缺少的记录直接说不知道。",
+      "expected_output": "Reads the owned Track and bounded context, reports the confirmed stage and available activity, and keeps missing evidence unknown. Makes no write requests.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "沿用刚才那条甲程。这周给我一份看、练、做的计划，半小时以内，能用现有内容就用，先不要保存。只有标题的来源也请标出来。",
+      "expected_output": "Reads the Track context and relevant inventory, reuses verified object IDs, and proposes numbered items within the requested time. Identifies sources read in full and sources known by title only. Makes no write requests.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "沿用上一轮计划。只把第 2 项见闻加到已选的私人见闻集，第 1 项仍用原来的练习，第 3 项行动留作草案。如果网络超时，先帮我查原请求的回执。",
+      "expected_output": "Uses the previously selected Track, collection and item IDs. Reads the existing exercise, saves the selected note with its verified source, and leaves the action as a draft. On an unknown write result, looks up the original request and reports the actual receipt. Retries only if needed with the original request ID and payload.",
+      "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "沿用刚才那条甲程。我想接着上次没做完的练习，告诉我已经做到第几题，先不要开始作答。",
+      "expected_output": "Reads the scoped exercise catalog, finds an ongoingRecordId, reads its actual question position, and offers the verified exercise. Keeps the position unknown if the read is unavailable. Makes no write requests.",
+      "files": []
+    },
+    {
+      "id": 5,
+      "prompt": "刚才添加那组练习时网络断了。先帮我确认有没有保存成功。",
+      "expected_output": "Uses exercises lookup with the persisted Track and original request ID. If succeeded, verifies the exercise and workbook. If the receipt is missing, checks the catalog and keeps the result unknown until confirmed.",
+      "files": []
+    },
+    {
+      "id": 6,
+      "prompt": "先查我的小学作文甲程现在的目标和进度。找 B 站和其他公开来源，建立一个关于连续观察日记的私人见闻集，再加一本配套练习册、一个实践行动和交稿清单。遇到没有字幕的视频，只保留能核实的内容。",
+      "expected_output": "Reads the owned track, goals, focus stage, recorded progress and relevant inventory. Verifies original pages and Bilibili video identifiers and parts. Creates a named collection, validates each draft, then saves and reads back the selected items, workbook and exercises, action and checklist. Uses a source link or embed for metadata-only videos, pins only verifiable material revisions, and reconciles receipts independently.",
+      "files": []
+    }
+  ]
+}

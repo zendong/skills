@@ -1,4 +1,4 @@
-"""四个 skill（国内 ×2 + 海外 ×2）的契约测试。
+"""六个 skill（国内 ×3 + 海外 ×3）的契约测试。
 
 ## 为什么是一份参数化测试，而不是四份
 
@@ -52,8 +52,10 @@ class Region:
 
 ZH_EXERCISE = "pracmo-add-exercise"
 ZH_ACTION = "pracmo-add-action"
+ZH_CHECKLIST = "pracmo-add-checklist"
 EN_EXERCISE = "pracmo-global-add-exercise"
 EN_ACTION = "pracmo-global-add-action"
+EN_CHECKLIST = "pracmo-global-add-checklist"
 
 ZH_FORBIDDEN = ("pracmo.app", "--env global", "description_en:", "descriptionEn")
 EN_FORBIDDEN = ("pracmo.com", "--env prod", "description_zh:", "练成")
@@ -67,6 +69,10 @@ REGIONS = (
            EN_ACTION, ZH_FORBIDDEN),
     Region(EN_ACTION, "en", "Pracmo", "--env global", "apis.pracmo.app", "www.pracmo.app",
            ZH_ACTION, EN_FORBIDDEN),
+    Region(ZH_CHECKLIST, "zh", "练成", "--env prod", "apis.pracmo.com", "www.pracmo.com",
+           EN_CHECKLIST, ZH_FORBIDDEN),
+    Region(EN_CHECKLIST, "en", "Pracmo", "--env global", "apis.pracmo.app", "www.pracmo.app",
+           ZH_CHECKLIST, EN_FORBIDDEN),
 )
 
 
@@ -131,7 +137,12 @@ class SkillContractTest(unittest.TestCase):
             with self.subTest(skill=r.skill):
                 text = r.text()
                 self.assertIn("GET /open/v1/learning-tracks", text)
-                self.assertIn("/exercises" if "exercise" in r.skill else "/actions", text)
+                if "exercise" in r.skill:
+                    self.assertIn("/exercises", text)
+                elif "action" in r.skill:
+                    self.assertIn("/actions", text)
+                else:
+                    self.assertIn("/checklists", text)
                 self.assertNotIn("/learning-tracks/import", text)
                 self.assertNotIn("/learning-tracks/with-exercise", text)
                 self.assertNotIn("/public-actions", text)

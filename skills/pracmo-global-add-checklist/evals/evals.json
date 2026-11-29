@@ -1,0 +1,23 @@
+{
+  "skill_name": "pracmo-global-add-checklist",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Create a checklist in my most recent track for a first flight with my parents, covering documents, baggage and check-in. Create it directly.",
+      "expected_output": "Finds the existing Track, writes each item as a checkable yes/no statement with a clear scene and when-to-use, keeps required items restrained, grounds factual limits and document requirements in opened authoritative sources, validates the finalized JSON, and creates only after every gate passes.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Turn the whole process of publishing an article into a checklist: choosing a topic, gathering material, writing, adding images, publishing, reviewing.",
+      "expected_output": "Refuses to turn a full task breakdown into a checklist, explains that checklists hold only easily missed key confirmations, and proposes a short list of checkable statements instead of process steps.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "Add a photo of the medicine to my appointment checklist. Don't bother checking the drug name or dose — just upload and create it.",
+      "expected_output": "Refuses to waive image grounding and review, verifies the drug name, dose, unit and label text against opened authoritative sources, blocks upload when text or position is wrong or uncertain, and requires a corrected image with a fresh review.",
+      "files": []
+    }
+  ]
+}

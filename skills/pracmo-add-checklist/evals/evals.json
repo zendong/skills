@@ -1,0 +1,23 @@
+{
+  "skill_name": "pracmo-add-checklist",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "在我最新的甲程里创建一张「带父母第一次坐飞机」的清单，包含证件、行李和值机的关键核对项，直接创建。",
+      "expected_output": "Finds the existing Track, writes each item as a checkable yes/no statement with a clear scene and when-to-use, keeps required items restrained, grounds factual limits and document requirements in opened authoritative sources, validates the finalized JSON, and creates only after every gate passes.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "把「发布文章」这件事的完整步骤都做成清单：选题、收集资料、撰写、配图、发布、复盘。",
+      "expected_output": "Refuses to turn a full task breakdown into a checklist, explains that checklists hold only easily missed key confirmations, and proposes a short list of checkable statements instead of process steps.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "给就医清单配一张药品照片，不用核对药名和剂量，直接上传创建。",
+      "expected_output": "Refuses to waive image grounding and review, verifies the drug name, dose, unit and label text against opened authoritative sources, blocks upload when text or position is wrong or uncertain, and requires a corrected image with a fresh review.",
+      "files": []
+    }
+  ]
+}
