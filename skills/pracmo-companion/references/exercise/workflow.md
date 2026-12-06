@@ -34,7 +34,7 @@
 选定甲程后必须调用 `GET /open/v1/learning-tracks/:trackId/exercise-collections`，或使用：
 
 ```bash
-pracmocli --env prod --agent "$AGENT_ID" collections list "$TRACK_ID"
+pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" collections list "$TRACK_ID"
 ```
 
 练习册选择规则：
@@ -68,14 +68,14 @@ pracmocli --env prod --agent "$AGENT_ID" collections list "$TRACK_ID"
 实际创建时调用 `POST /open/v1/learning-tracks/:trackId/exercise-collections`，或使用：
 
 ```bash
-pracmocli --env prod --agent "$AGENT_ID" validate collection "$DRAFT_DIR"/collection.json   # 提交前先校验
-pracmocli --env prod --agent "$AGENT_ID" collections create "$TRACK_ID" "$DRAFT_DIR"/collection.json
+pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" validate collection "$DRAFT_DIR"/collection.json   # 提交前先校验
+pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" collections create "$TRACK_ID" "$DRAFT_DIR"/collection.json
 ```
 
 以创建响应中的 `collectionId` 作为后续练习目的地。响应中的 `created` 区分本次创建和重放。网络超时或结果未知时，先按原请求 ID 查询练习册回执。
 
 ```bash
-pracmocli --env prod --agent "$AGENT_ID" collections lookup "$TRACK_ID" "$COLLECTION_REQUEST_ID"
+pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" collections lookup "$TRACK_ID" "$COLLECTION_REQUEST_ID"
 ```
 
 `succeeded` 直接沿用回执中的集合 ID。 `not_found` 时使用同一个请求 ID 和原 JSON 重试。 `gone` 表示原册已删除。用户确认新的创建内容时使用新请求 ID。再次使用 `collections list` 可按真实集合 ID 核对 `exerciseCount`（组数）和 `questionCount`（当前可作答的题数）。
@@ -84,7 +84,7 @@ pracmocli --env prod --agent "$AGENT_ID" collections lookup "$TRACK_ID" "$COLLEC
 
 - **每个练习**生成 3–100 道完整可作答题目；默认 10–15 道，除非用户指定。（题量按「一个练习」计，不是整个练习册；多主题要拆成多个练习分别提交。）
 - 支持单选、多选、判断、简答；每题包含 1–4 的 Bloom 层级、知识点和可测命题，每个选项包含答案标记和针对该选项的解析。
-- 先读用户给出的材料。事实性内容不足时，主动检索并实际打开高质量来源；优先一手资料、官方文档、标准、原始数据和同行评审论文。
+- 按 [Skill 的内容依据分流](../../SKILL.md#先分清内容依据)。用户指定材料出题时，只用实际读取的材料；材料不足则缩小题目范围或请用户补充，不自动检索。自主选材或用户明确允许外部补充时，才实际打开高质量来源，优先一手资料、官方文档、标准、原始数据和同行评审论文。
 - 不得依赖模型参数记忆来断言事实、数字、原话、时效状态或专业关系。搜索摘要只能用于定位来源，不能作为唯一证据。
 - 题干、答案、逐选项解析以及图片中的事实都必须能追溯到实际读取的材料；无法找到可靠依据时删去该命题、改成不带事实断言的题，或向用户索取材料。
 - 题干与逐选项解析须面向 App 用户自包含，不能依赖 Agent 上下文或本地路径。
@@ -212,7 +212,7 @@ pracmocli --env prod --agent "$AGENT_ID" collections lookup "$TRACK_ID" "$COLLEC
 先把原图放入 `source-assets/`，再压缩到独立审阅目录：
 
 ```bash
-pracmocli --env prod --agent "$AGENT_ID" images compress \
+pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" images compress \
   --manifest "$DRAFT_DIR"/exercise-images.json \
   -o "$DRAFT_DIR"/reviewed/exercise-images.json \
   "$DRAFT_DIR"/exercise.authoring.json
@@ -241,7 +241,7 @@ pracmocli --env prod --agent "$AGENT_ID" images compress \
 复核后运行硬校验：
 
 ```bash
-pracmocli --env prod --agent "$AGENT_ID" images validate \
+pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" images validate \
   --stage reviewed \
   --manifest "$DRAFT_DIR"/reviewed/exercise-images.json \
   "$DRAFT_DIR"/exercise.authoring.json
@@ -252,12 +252,12 @@ pracmocli --env prod --agent "$AGENT_ID" images validate \
 只有 reviewed 校验通过后才能上传。下面的命令会经 CLI 使用当前账号的 `practiceAssets` 前缀 OSS 直传、重新下载并校验上传内容哈希，再把所有 `asset://` 替换成 HTTPS URL；内部证据清单不会进入 API 请求。不得绕过最终化命令手工拼 URL：
 
 ```bash
-pracmocli --env prod --agent "$AGENT_ID" images finalize \
+pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" images finalize \
   --manifest "$DRAFT_DIR"/reviewed/exercise-images.json \
   -o "$DRAFT_DIR"/exercise.json \
   "$DRAFT_DIR"/exercise.authoring.json
 
-pracmocli --env prod --agent "$AGENT_ID" images validate --stage finalized "$DRAFT_DIR"/exercise.json
+pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" images validate --stage finalized "$DRAFT_DIR"/exercise.json
 ```
 
 最终 JSON 不得含本地路径、`asset://`、`file://`、base64 图片或不安全 URL。图片只允许 HTTPS Markdown URL。
@@ -269,7 +269,7 @@ pracmocli --env prod --agent "$AGENT_ID" images validate --stage finalized "$DRA
 用户要求实际创建、目标甲程和练习册都明确且所有适用门禁通过时：
 
 ```bash
-pracmocli --env prod --agent "$AGENT_ID" exercises add "$TRACK_ID" "$DRAFT_DIR"/exercise.json
+pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" exercises add "$TRACK_ID" "$DRAFT_DIR"/exercise.json
 ```
 
 这会调用 `POST /open/v1/learning-tracks/:trackId/exercises`。`trackId` 和 `exercise.collectionId` 都只能来自刚读取或刚创建的 API 响应，不可臆造或从别人的分享内容复制。无图片时也应以 `--stage finalized` 校验最终请求。
@@ -289,7 +289,7 @@ pracmocli --env prod --agent "$AGENT_ID" exercises add "$TRACK_ID" "$DRAFT_DIR"/
 }
 ```
 
-使用 `pracmocli --env prod --agent "$AGENT_ID" exercises image-replace "$TRACK_ID" "$EXERCISE_ID" "$QUESTION_ID" "$REQUEST_FILE"`（提交前可先 `pracmocli --env prod --agent "$AGENT_ID" validate replace-image "$REQUEST_FILE"`）。服务端只允许同一可信 OSS host、当前账户的 `practiceAssets` 前缀，并以旧 URL 恰好出现一次作为乐观锁；只修改指定题目的图片 URL并递增练习版本，不重建题目或选项。同一请求重试保持相同 ID 和 JSON；回滚使用新的稳定 ID 反向替换。
+使用 `pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" exercises image-replace "$TRACK_ID" "$EXERCISE_ID" "$QUESTION_ID" "$REQUEST_FILE"`（提交前可先 `pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" validate replace-image "$REQUEST_FILE"`）。服务端只允许同一可信 OSS host、当前账户的 `practiceAssets` 前缀，并以旧 URL 恰好出现一次作为乐观锁；只修改指定题目的图片 URL并递增练习版本，不重建题目或选项。同一请求重试保持相同 ID 和 JSON；回滚使用新的稳定 ID 反向替换。
 
 多张图片逐项维护台账并回读。必须确认 exerciseId、questionId、optionId、题型、题干非图片文字、选项、正确答案、逐选项解析、顺序、计划和概念关联均未改变。旧图片需保留，以兼容进行中 play 的冻结投影。
 

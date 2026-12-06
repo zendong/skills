@@ -22,7 +22,7 @@ def open_image(path, limit=32*1024*1024):
             image.load()
     return image,fmt
 
-def compress(path, out, tone, allow_crop):
+def compress(path, out, tone, allow_crop, exact=False):
     from PIL import Image, ImageOps
     image,fmt=open_image(path)
     w,h=image.size
@@ -42,6 +42,10 @@ def compress(path, out, tone, allow_crop):
     else:
         encodings=[('JPEG',{'quality':q,'subsampling':0,'optimize':True}) for q in (90,84,78)]
     eligible=[(a,b) for a,b in SIZES if a<=w and b<=h]
+    if exact:
+        if SIZES[0] not in eligible:
+            raise ValueError('成品要求 1080×1440，原图过小，请重新渲染，不放大补足')
+        eligible=[SIZES[0]]
     if not eligible:
         mul=min(w//3,h//4)
         eligible=[(3*mul,4*mul)]
@@ -55,7 +59,7 @@ def compress(path, out, tone, allow_crop):
                 dest.parent.mkdir(parents=True,exist_ok=True)
                 with dest.open('xb') as f: f.write(buf.getvalue())
                 return inspect(dest)
-    raise ValueError('目标体积内没有合格压缩结果；请简化画面或换模板')
+    raise ValueError('目标体积内没有合格压缩结果；请简化画面或重新渲染')
 
 def inspect(path):
     n=path.stat().st_size
@@ -79,7 +83,7 @@ def submit(path, cfg):
     if inspect(path)['sha256']!=cfg.reviewed_sha256: raise ValueError('成品已改变，必须重新审阅')
     # Use a snapshot of the exact approved bytes; never pass a mutable original to CLI.
     import tempfile
-    args=['pracmocli','--env',cfg.env,'--agent',cfg.agent]
+    args=['pracmocli','--env','prod','--base','https://apis.pracmo.com/open/v1','--agent',cfg.agent]
     with tempfile.TemporaryDirectory(prefix='pracmo-cover-') as tmp:
         copy=Path(tmp)/('reviewed'+path.suffix.lower())
         content=path.read_bytes()
@@ -120,14 +124,15 @@ def main():
     make.add_argument('input',type=Path);make.add_argument('out',type=Path)
     make.add_argument('--tone',choices=('graphic','photo'),default='graphic')
     make.add_argument('--crop',action='store_true')
+    make.add_argument('--exact',action='store_true',help='保持 1080×1440，不降分辨率')
     ck=sub.add_parser('inspect');ck.add_argument('input',type=Path)
     up=sub.add_parser('upload');up.add_argument('input',type=Path)
-    up.add_argument('--env',required=True);up.add_argument('--agent',required=True);up.add_argument('--request-id',required=True)
+    up.add_argument('--env',choices=('prod',),default='prod');up.add_argument('--agent',required=True);up.add_argument('--request-id',required=True)
     up.add_argument('--reviewed-sha256',required=True);up.add_argument('--allow-public-read',action='store_true')
     up.add_argument('--replace',nargs=3,metavar=('TRACK_ID','KIND','SOURCE_ID'))
     a=p.parse_args()
     try:
-        if a.command=='compress': out=compress(a.input,a.out,a.tone,a.crop)
+        if a.command=='compress': out=compress(a.input,a.out,a.tone,a.crop,a.exact)
         elif a.command=='inspect': out=inspect(a.input)
         else: out=submit(a.input,a)
         print(json.dumps(out,ensure_ascii=False))

@@ -5,7 +5,7 @@ import unittest
 
 
 SKILL = Path(__file__).resolve().parents[1] / "skills" / "pracmo-companion"
-AGENT_CLI = 'pracmocli --env prod --agent "$AGENT_ID" '
+AGENT_CLI = 'pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" '
 
 
 class CompanionContract(unittest.TestCase):
@@ -78,6 +78,25 @@ class CompanionContract(unittest.TestCase):
                     self.assertTrue(resolved.is_file(), target)
                 for command in re.findall(r"(?m)^pracmocli .+$", text):
                     self.assertTrue(command.startswith(AGENT_CLI), command)
+
+    def test_release_skill_does_not_ship_other_endpoints_or_credentials(self):
+        forbidden = (
+            r"(?i)https?://(?:localhost|127\.0\.0\.1|apis[-.](?:pre|dev|staging)[-.]|apis\.pracmo\.app)",
+            r"--env\s+(?:pre|local|dev|global|staging)\b|TARGET_ENV",
+            r"-----BEGIN (?:[A-Z ]+ )?PRIVATE KEY-----",
+            r"\b(?:gh[pousr]_[A-Za-z0-9]{24,}|github_pat_[A-Za-z0-9_]{24,}|(?:AKIA|ASIA)[A-Z0-9]{16}|LTAI[A-Za-z0-9]{12,}|sk-(?:proj-)?[A-Za-z0-9_-]{24,}|npm_[A-Za-z0-9]{24,}|xox[bpars]-[A-Za-z0-9-]{15,})\b",
+            r"(?i)(?:api[_-]?key|access[_-]?key|client[_-]?secret|admin[_-]?token|password|authorization|cookie)[\x22\x27]?\s*[:=]\s*[\x22\x27](?!\$|<|example|YOUR_|FIXTURE)[A-Za-z0-9_+./=-]{16,}",
+            r"(?<!\d)1[3-9]\d{9}(?!\d)|/Users/[\w.-]+/|高质量练法收集库",
+            r"(?i)https?://[^\s`<>\x22]+[?&](?:token|signature|api_key|auth|access_token|sign)=[^&\s]+",
+        )
+        allowed = {".md", ".json", ".yaml", ".py", ".svg"}
+        for p in SKILL.rglob("*"):
+            if not p.is_file() or "__pycache__" in p.parts:
+                continue
+            text = p.read_text(encoding="utf-8")
+            self.assertIn(p.suffix, allowed, p.relative_to(SKILL))
+            for pattern in forbidden:
+                self.assertIsNone(re.search(pattern, text), p.relative_to(SKILL))
 
     def test_exercise_readback_uses_agent_scoped_cli(self):
         readback = SKILL / "references" / "exercise" / "read-back-and-migration.md"

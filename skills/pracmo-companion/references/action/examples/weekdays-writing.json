@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "pracmo-track-action@v1",
+  "clientRequestId": "example-action-weekdays-writing",
+  "action": {
+    "timezone": "Asia/Shanghai",
+    "startDate": "2026-12-07",
+    "deadlineLocalTime": "21:00",
+    "gracePolicy": "two_hours",
+    "title": "工作日写作复盘",
+    "description": "每次记录一句写得清楚的地方和一句明天要改的地方。",
+    "scheduleType": "weekdays",
+    "scheduleConfigJson": "{\"weekdays\":[1,2,3,4,5]}",
+    "reminderConfigJson": "{\"defaultBeforeDeadlineMinutes\":60}",
+    "contentMode": "self_directed",
+    "completionMode": "text",
+    "publicationMetadata": {
+      "audience": "正在练习日常写作的人",
+      "category": "skill",
+      "tags": [
+        "写作",
+        "复盘"
+      ]
+    }
+  }
+}

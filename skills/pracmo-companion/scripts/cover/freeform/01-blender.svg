@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1440" viewBox="0 0 1080 1440">
+<rect width="1080" height="1440" fill="#141526"/>
+<g font-family="PingFang SC, Noto Sans CJK SC, sans-serif" fill="#f7f6ff">
+<text x="80" y="130" font-size="35" fill="#d3b7ff" letter-spacing="6">BLENDER / 入门</text>
+<text x="76" y="270" font-size="106" font-weight="800">从零做一个</text>
+<text x="76" y="392" font-size="106" font-weight="800">小挂件</text>
+<path fill="#242340" d="M0 710 1080 466v974H0z"/>
+<g transform="translate(160 735) rotate(-16 355 240)">
+<path fill="#5731ad" d="M60 55h570q72 0 72 72v272q0 72-72 72H84q-78 0-78-78V130q0-75 54-75z"/>
+<path fill="#b19bf5" fill-rule="evenodd" d="M72 19h550q66 0 66 66v273q0 66-66 66H72q-66 0-66-66V85Q6 19 72 19zm83 152a47 47 0 1 0 0 94 47 47 0 0 0 0-94z"/>
+<circle cx="155" cy="218" r="44" fill="#392365"/>
+<path d="m396 131 24 59 65 6-50 43 15 64-54-33-56 34 16-65-49-43 65-6z" fill="#e8dcff"/>
+</g>
+<g fill="none" stroke="#ddcaff" stroke-width="4" opacity=".8">
+<rect x="79" y="524" width="218" height="122" rx="33"/><circle cx="125" cy="583" r="15"/>
+<path d="m81 606 186-80m-166 120 190-80m-169-39 153 117M307 584h113l-15-14m15 14-15 14"/>
+</g>
+<text x="81" y="1295" font-size="41" fill="#f2ebff">从线框，到能打印的模型。</text>
+</g></svg>

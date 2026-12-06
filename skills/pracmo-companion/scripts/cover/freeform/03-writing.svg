@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1440" viewBox="0 0 1080 1440">
+<rect width="1080" height="1440" fill="#f4efdf"/>
+<rect x="56" y="57" width="968" height="1326" rx="35" fill="#fffaf1" stroke="#d8c8ae" stroke-width="3"/>
+<path d="M103 575h873m-873 119h873m-873 119h873m-873 119h873m-873 119h873m-873 119h873" stroke="#e4dac6" stroke-width="3"/>
+<g font-family="PingFang SC, Noto Sans CJK SC, sans-serif" fill="#292928">
+<text x="111" y="162" font-size="34" fill="#855444" letter-spacing="5">学生写作 · 改一句</text>
+<text x="106" y="300" font-size="98" font-weight="800">别只写</text>
+<text x="105" y="420" font-size="100" font-weight="800">「我很紧张」</text>
+<text x="117" y="548" font-size="36" fill="#855444">改写前</text>
+<text x="117" y="659" font-size="56">轮到我上台，我很紧张。</text>
+<path d="M570 622q157 37 366 3" stroke="#c83e32" stroke-width="7" fill="none" stroke-linecap="round"/>
+<text x="117" y="785" font-size="36" fill="#855444">改写后</text>
+<text x="117" y="890" font-size="55">轮到我上台，我捏着讲稿，</text>
+<text x="117" y="998" font-size="55">把纸角揉成了一个小团。</text>
+<path d="M141 1025q269 26 611-7m-69 19q61 86-19 107m0 0 21-27m-21 27 31 6" stroke="#c83e32" stroke-width="7" fill="none" stroke-linecap="round"/>
+<text x="158" y="1181" font-size="48" font-weight="700" fill="#b7342a" transform="rotate(-5 158 1181)">写一个看得见的动作</text>
+</g></svg>

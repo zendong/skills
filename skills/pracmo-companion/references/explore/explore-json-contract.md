@@ -16,7 +16,7 @@
 
 `name` 最长 30 字，`description` 最长 300 字。封面统一按投稿预填合同写入 `publicationMetadata.coverUrl`，旧的顶层 `coverUrl` 也必须符合相同 OSS 路径规则。以响应中的 `collectionId` 继续。 `GET .../explore-collections/requests/:clientRequestId` 查询回执。集合内阅读目录使用 `GET .../explores?collectionId=...&keyword=...&limit=20&cursor=...`，其中标题筛选和游标可省略。
 
-可按[投稿预填资料](../publication-metadata.md)附带可选的 `publicationMetadata`。
+Skill 保存本类型的新私有练法时，按[投稿预填资料](../publication-metadata.md)补齐 `publicationMetadata` 的适合谁、分类及标签；封面可选。不改变 API 对旧客户端的兼容性。
 
 ## 来源导入见闻
 

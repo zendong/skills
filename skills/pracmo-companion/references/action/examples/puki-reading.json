@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "pracmo-track-action@v1",
+  "clientRequestId": "example-action-puki-reading",
+  "action": {
+    "timezone": "Asia/Shanghai",
+    "startDate": "2026-12-07",
+    "deadlineLocalTime": "21:00",
+    "gracePolicy": "two_hours",
+    "title": "用字典统计标签 · 轻阅读",
+    "description": "读完后复述一个机制，并用三条标签做一次手算。",
+    "scheduleType": "daily",
+    "contentMode": "puki_generated",
+    "completionMode": "one_tap",
+    "generatedContentConfig": {
+      "schemaVersion": 1,
+      "type": "reading",
+      "instruction": "用三个标签举例说明字典怎样累计次数。每次只解释一个可复述的机制，给出可核对的结果。只用可核实的知识，不编造出处；无法确认时换题。"
+    },
+    "publicationMetadata": {
+      "audience": "在练习 Python 字典的初学者",
+      "category": "skill",
+      "tags": [
+        "Python",
+        "字典"
+      ]
+    }
+  }
+}

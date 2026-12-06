@@ -1,6 +1,6 @@
 # 甲程清单 JSON 合同
 
-可按[投稿预填资料](../publication-metadata.md)附带可选的 `publicationMetadata`。
+Skill 保存本类型的新私有练法时，按[投稿预填资料](../publication-metadata.md)补齐 `publicationMetadata` 的适合谁、分类及标签；封面可选。不改变 API 对旧客户端的兼容性。
 
 顶层只允许 `schemaVersion`、`clientRequestId`、`checklist`。版本固定为 `pracmo-track-checklist@v1`。
 

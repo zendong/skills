@@ -53,6 +53,7 @@
 - **每条都要能当场打钩**：用户看完能明确说"这条我确认了"或"这条还没做"。凡是只能让人"留意一下""多想想"的条目，改写成可确认的判断句，或者删掉。
 - **不写动作指令**：清单不指挥用户怎么做（"先登录网站再打印"是步骤，不是核对项）。留下的是结果状态，不是操作过程。
 - **判断标准写进 block**：当一条判断句需要说明"怎样才算做到了"，用该项的 `text` block 写清判断口径（例如"充电宝额定能量不超过 100Wh"），不要把标准塞进标题。
+- [用户指定材料模式](../../SKILL.md#先分清内容依据)下，以下外部资料规则仅在用户明确要求补充或核验时启用；材料不足不自动上网。
 - **事实性内容必须有依据**：数字、限量、时限、机构规定、证照要求、专业关系必须来自用户材料或**实际打开过的可靠资料**。优先官方规定、正式标准、承运方/主办方一手说明；不得依赖模型参数记忆。搜索摘要只能定位资料，不能作为唯一证据。无法确认时删去该断言、降低为非事实表达，或向用户索取资料。
 - **能长期用下去**：清单要可反复核对并有变化空间，不是一次性任务；不要写入会很快过期的价格、促销、临时政策。确需写入时效性内容时，以实际打开的一手页面为准并写清核对日期。
 - **分场景不重叠**：同一张清单里不要出现两条互相蕴含或互相矛盾的条目（例如"护照在包里"与"证件都带齐"）。服务端体检会把这类问题标为重复或矛盾。
@@ -84,7 +85,7 @@
 先压缩到独立审阅目录：
 
 ```bash
-pracmocli --env prod --agent "$AGENT_ID" images compress \
+pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" images compress \
   --manifest "$DRAFT_DIR"/checklist-images.json \
   -o "$DRAFT_DIR"/reviewed/checklist-images.json \
   "$DRAFT_DIR"/checklist.authoring.json
@@ -106,7 +107,7 @@ pracmocli --env prod --agent "$AGENT_ID" images compress \
 OCR 和视觉模型只能辅助，不能代替逐项比较。任何不确定、来源冲突、物品歧义或安全问题都必须先修正并重新审阅。🛑 任何一项未通过都不得创建。
 
 ```bash
-pracmocli --env prod --agent "$AGENT_ID" images validate \
+pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" images validate \
   --stage reviewed \
   --type checklist \
   --manifest "$DRAFT_DIR"/reviewed/checklist-images.json \
@@ -118,13 +119,13 @@ pracmocli --env prod --agent "$AGENT_ID" images validate \
 reviewed 校验通过后运行：
 
 ```bash
-pracmocli --env prod --agent "$AGENT_ID" images finalize \
+pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" images finalize \
   --manifest "$DRAFT_DIR"/reviewed/checklist-images.json \
   --type checklist \
   -o "$DRAFT_DIR"/checklist.json \
   "$DRAFT_DIR"/checklist.authoring.json
 
-pracmocli --env prod --agent "$AGENT_ID" images validate --stage finalized --type checklist "$DRAFT_DIR"/checklist.json
+pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" images validate --stage finalized --type checklist "$DRAFT_DIR"/checklist.json
 ```
 
 最终化使用 `clientRequestId + assetId + reviewedSha256` 构造确定性键，上传到本人 `practiceAssets` 前缀，重新下载比较哈希，再把 `asset://` 替换为 HTTPS `payload.url`。CLI 内置全部能力，无需 Python/Pillow/oss2 依赖，不得绕过最终化命令。
@@ -132,7 +133,7 @@ pracmocli --env prod --agent "$AGENT_ID" images validate --stage finalized --typ
 无 image block 的清单跳过压缩、审阅与最终化：直接写 `output/<slug>/checklist.json`（不经过 `checklist.authoring.json`），用同一命令校验通过后即可创建：
 
 ```bash
-pracmocli --env prod --agent "$AGENT_ID" images validate --stage finalized --type checklist "$DRAFT_DIR"/checklist.json
+pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" images validate --stage finalized --type checklist "$DRAFT_DIR"/checklist.json
 ```
 
 创建失败或超时后重用同一份 `checklist.json`；不要重新最终化、改变 URL 或请求 ID。`checklist-images.finalized.json` 是续传台账，不得发送给清单 API。
@@ -142,7 +143,7 @@ pracmocli --env prod --agent "$AGENT_ID" images validate --stage finalized --typ
 🛑 创建前逐项确认：目标甲程来自本次会话刚读取的 active 列表、所有适用门禁已通过、用户已授权实际创建——任一不满足立即停止，不创建。
 
 ```bash
-pracmocli --env prod --agent "$AGENT_ID" checklists add "$TRACK_ID" "$DRAFT_DIR"/checklist.json
+pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" checklists add "$TRACK_ID" "$DRAFT_DIR"/checklist.json
 ```
 
 这会调用 `POST /open/v1/learning-tracks/:trackId/checklists`。`trackId` 必须来自当前 API Key 刚读取到的 active 甲程。创建的清单是**可核对**的清单内容，用户可在练成 App「甲程详情 → 清单」里直接开始核对。本 skill 不含公开清单投稿/审核操作。
@@ -171,8 +172,8 @@ pracmocli --env prod --agent "$AGENT_ID" checklists add "$TRACK_ID" "$DRAFT_DIR"
 ## 回读与恢复
 
 ```bash
-pracmocli --env prod --agent "$AGENT_ID" checklists lookup "$TRACK_ID" "$CLIENT_REQUEST_ID"
-pracmocli --env prod --agent "$AGENT_ID" checklists get "$TRACK_ID" "$CHECKLIST_ID"
+pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" checklists lookup "$TRACK_ID" "$CLIENT_REQUEST_ID"
+pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" checklists get "$TRACK_ID" "$CHECKLIST_ID"
 ```
 
 从创建响应或 `succeeded` 回执取得真实 `checklistId`。回读核对甲程、清单状态、使用模式、核对项和 `items[].blocks`。有扩展块时核对顺序、文字、图像和链接。回执为 `gone` 时说明原清单已删除。迁移前的历史请求可能没有独立回执，用现有清单目录及内容核对。详细规则见[提交回执与恢复](../read-back-and-recovery.md)。

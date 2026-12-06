@@ -19,6 +19,16 @@ class CoverTests(unittest.TestCase):
                 self.assertEqual((receipt['width'],receipt['height']),(1080,1440))
                 self.assertLess(receipt['bytes'],262144)
 
+    def test_cover_has_no_type_badges_or_decorative_numbering(self):
+        from xml.etree import ElementTree
+        for p in sorted((Path(__file__).parent/'examples').glob('*.json')):
+            d=json.loads(p.read_text())
+            texts=[n.text for n in ElementTree.fromstring(render(d)).iter()
+                   if n.tag.endswith('}text')]
+            self.assertFalse(set(texts) & {'见闻集','练习册','行动','清单','01','02'})
+            if d.get('layout') != 'number':
+                self.assertFalse(any((v or '').isdigit() for v in texts))
+
     def test_escaping_and_overflow(self):
         self.assertIn('&lt;script&gt;',render(dict(kind='action',lines=['<script>','练习'])))
         with self.assertRaises(ValueError): render(dict(kind='action',lines=['字'*15,'练习']))
@@ -49,11 +59,23 @@ class CoverTests(unittest.TestCase):
                 self.assertNotIn(315,im.getexif())
             with self.assertRaises(ValueError): compress(path,Path(tmp)/'fixed','photo',True)
 
+    def test_exact_delivery_dimensions(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            path=root/'original.png'
+            Image.new('RGB',(960,1280),'navy').save(path)
+            with self.assertRaisesRegex(ValueError,'1080×1440'):
+                compress(path,root/'final','graphic',False,exact=True)
+            Image.new('RGB',(1080,1440),'navy').save(path)
+            result=compress(path,root/'final','graphic',False,exact=True)
+            self.assertEqual((result['width'],result['height']),(1080,1440))
+            self.assertLess(result['bytes'],262144)
+
     def test_upload_guards_and_confirmed_receipt(self):
         with tempfile.TemporaryDirectory() as tmp, patch('asset.subprocess.run') as call:
             path=Path(tmp)/'cover.png'
             Image.new('RGB',(720,960),'green').save(path)
-            cfg=argparse.Namespace(allow_public_read=False, reviewed_sha256=inspect(path)['sha256'],env='dev',agent='codex',request_id='cover-1',replace=None)
+            cfg=argparse.Namespace(allow_public_read=False, reviewed_sha256=inspect(path)['sha256'],agent='codex',request_id='cover-1',replace=None)
             with self.assertRaises(ValueError): submit(path,cfg)
             call.assert_not_called()
             cfg.allow_public_read=True
@@ -71,10 +93,10 @@ class CoverTests(unittest.TestCase):
             with self.assertRaises(ValueError): submit(path,cfg)
             call.return_value.stdout=json.dumps(dict(url=url,downloadVerified=True))
             self.assertEqual(submit(path,cfg)['coverUrl'],url)
-            self.assertEqual(call.call_args.args[0][:7],['pracmocli','--env','dev','--agent','codex','images','upload-cover'])
+            self.assertEqual(call.call_args.args[0][:9],['pracmocli','--env','prod','--base','https://apis.pracmo.com/open/v1','--agent','codex','images','upload-cover'])
             cfg.replace=['track','workbook','book']
             call.return_value.stdout=json.dumps(dict(data=dict(publicationMetadata=dict(coverUrl=url))))
             self.assertTrue(submit(path,cfg)['replaced'])
-            self.assertEqual(call.call_args.args[0][5:10],['publication-metadata','replace-cover','track','workbook','book'])
+            self.assertEqual(call.call_args.args[0][7:12],['publication-metadata','replace-cover','track','workbook','book'])
 
 if __name__=='__main__': unittest.main()

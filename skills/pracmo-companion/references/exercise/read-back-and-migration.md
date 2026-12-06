@@ -3,8 +3,8 @@
 从提交回执取真实 `exerciseId`，检查 `collection.collectionId` 与目标一致。通过同一宿主的本地凭证回读练习、题量与解析。回读最多返回 100 道题，覆盖单组练习的上限。
 
 ```bash
-pracmocli --env prod --agent "$AGENT_ID" exercises get "$EXERCISE_ID"
-pracmocli --env prod --agent "$AGENT_ID" exercises questions "$EXERCISE_ID"
+pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" exercises get "$EXERCISE_ID"
+pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" exercises questions "$EXERCISE_ID"
 ```
 
 回读的题目级 `question.explanation` 由逐选项解析动态组合，`options[].explanation` 不出现在读接口。客观题每项形如 `- **A** √/× 该选项解析`，各项之间用空行连接。简答题显示参考答案选项的解析。
@@ -21,7 +21,7 @@ pracmocli --env prod --agent "$AGENT_ID" exercises questions "$EXERCISE_ID"
 ## 回读学练来源
 
 ```bash
-pracmocli --env prod --agent "$AGENT_ID" exercises sources "$TRACK_ID" "$EXERCISE_ID"
+pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" exercises sources "$TRACK_ID" "$EXERCISE_ID"
 ```
 
 按 `studyOrigin` 核对见闻或资料本身，按 `studySources[].revisionId` 核对用于出题的固定资料版本。如果某项的 `canOpen` 为 false，保留原关联并提示该来源当前不可打开。固定版资料使用 `materials get` 带原 `--revision` 回读。只有来源身份实际写入并读回后，才告诉用户练习已关联。
@@ -31,7 +31,7 @@ pracmocli --env prod --agent "$AGENT_ID" exercises sources "$TRACK_ID" "$EXERCIS
 先从甲程练习目录找 `playStatus=ongoing` 的组，使用响应中的 `ongoingRecordId`。需核对已完成结果时，从甲程近期活动的 `exercise.completed`、`targetType=exercise_completion` 条目取得 `targetId`。用户提供明确的记录 ID 时也可读取。
 
 ```bash
-pracmocli --env prod --agent "$AGENT_ID" exercises record "$RECORD_ID"
+pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" exercises record "$RECORD_ID"
 ```
 
 核对 `exerciseId`、`recordId` 与作答状态。使用实际记录中的答对题数、总题数、跳过题和当前位置。如找不到记录，或不能确认记录属于当前讨论的练习，保留未知。把单次练习结果和已确认阶段分开表述。
@@ -39,7 +39,7 @@ pracmocli --env prod --agent "$AGENT_ID" exercises record "$RECORD_ID"
 ## 核对练习组回执
 
 ```bash
-pracmocli --env prod --agent "$AGENT_ID" exercises lookup "$TRACK_ID" "$CLIENT_REQUEST_ID"
+pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" exercises lookup "$TRACK_ID" "$CLIENT_REQUEST_ID"
 ```
 
 收到 `succeeded` 时，使用实际 `exerciseId` 和返回的 App 入口。按甲程目录核对归册，再回读题目及来源。收到 `gone` 时报告原练习当前不可用。收到 `not_found` 时先检查该甲程的练习目录，编制早于当前回执机制或已被删除的练习也可能查不到回执。保留原请求和未知状态，由用户确认是否重新提交。

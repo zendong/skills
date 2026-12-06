@@ -7,10 +7,10 @@
 1. 优先采用当前宿主已配置的 `PRACMO_AGENT_ID`。首次接入时使用宿主或集成方指定的稳定小写标识，之后复用同一值。一个宿主内的不同会话、设备与 Skill 共用这个标识。无法明确宿主标识时先确认，勿借用其他 Agent 的标识。把该值设为下列示例中的 `AGENT_ID`。
 2. 运行 `auth status`。尚未登录时运行 `auth login`，把生成的练成 HTTPS 授权链接给用户。用户在对应 Agent 的网页确认账号与授权后，使用同一标识运行 `auth status` 领取凭证。状态仍为 `pending` 时沿用现有授权链接。
 3. 使用手动集成时，用户可在 `https://www.pracmo.com/app/agents/<agent-id>/api-key` 登录、生成并查看 Key，由宿主的安全配置注入 `PRACMO_AGENT_API_KEY`。一对凭证与标识一起配置。对话、草案、命令参数与日志均不得包含 Key。
-4. 首次使用时确认宿主的 API 地址配置。遇到凭证错误可运行下列自检，核对 `baseUrl`。如果有自定义 API 地址覆盖了国内端点，先核对配置再发出凭证请求。已撤销的 Key 需重新授权。
+4. 对联网命令始终显式使用 `--env prod` 并固定 `--base https://apis.pracmo.com/open/v1`，不让本地环境变量更换目的地。遇到凭证错误可用下列自检核对 `baseUrl`，已撤销的 Key 需重新授权。
 
 ```bash
-pracmocli --env prod --agent "$AGENT_ID" doctor
+pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" doctor
 ```
 
 ## 甲程、目的地与阶段
@@ -20,8 +20,8 @@ pracmocli --env prod --agent "$AGENT_ID" doctor
 - 本次确定的甲程 ID 写作 `TRACK_ID`。每项内容的本地产物目录写作 `DRAFT_DIR`。替换示例变量后再运行相关命令。
 
 ```bash
-pracmocli --env prod --agent "$AGENT_ID" tracks list "甲程关键词" --page 2 --page-size 20
-pracmocli --env prod --agent "$AGENT_ID" tracks context "$TRACK_ID" --days 14
+pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" tracks list "甲程关键词" --page 2 --page-size 20
+pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" tracks context "$TRACK_ID" --days 14
 ```
 
 上下文的 `quality` 标出各分区的可用性。已完成练习事件可用作完成事实，推断掌握水平时仍需具体作答证据。缺少手机端回写的数据保持未知。返回的 `basis.goalPathFingerprint` 作为本次建议的阶段依据，在相关内容提交前应复读并重新核对。
@@ -35,7 +35,7 @@ pracmocli --env prod --agent "$AGENT_ID" tracks context "$TRACK_ID" --days 14
 按当前计划需要查询相应类型，`--kind` 接受 `explore`、`exercise`、`action`、`checklist`、`material`。可按标题筛选。响应有 `nextCursor` 时保持原条件并追加 `--cursor "$NEXT_CURSOR"`。以返回的 `objectId` 和实际 `containerId` 核对对象，接下来用对应详情回读。
 
 ```bash
-pracmocli --env prod --agent "$AGENT_ID" tracks content "$TRACK_ID" --kind explore --keyword "$KEYWORD" --limit 20
+pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" tracks content "$TRACK_ID" --kind explore --keyword "$KEYWORD" --limit 20
 ```
 
 资料结果只包括当前账号所有且与该甲程相关的对象。目录中的 `currentRevisionId` 表示当前版本。需要回看见闻引用的原文时，以见闻详情中的固定 `revisionId` 读取。目录中的匹配结果用于寻找候选和去重。阅读、完成或掌握情况由各自的实际记录确认。

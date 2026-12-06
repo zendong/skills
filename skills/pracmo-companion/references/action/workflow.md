@@ -16,6 +16,8 @@
 
 明确标题、最小可观察行为、频率、时区、日期、截止时间、完成标准、进阶条件和安全边界。不要生成账号、甲程归属、打卡记录、守甲关系、审核状态或公开分类字段。
 
+工作日、轻阅读和快问答直接从[可执行例子](action-json-contract.md#可执行例子)起草。每周次数、工作日和提醒字段按 JSON 合同填写。账号创建额度与会员权益由服务端返回，按[限额处理](../../SKILL.md#限额和联系练成)反馈。
+
 无图片 `self_directed` 行动的最小完整请求（`follow_along` 在 `action` 内另加 `followPlan.levels`）：
 
 ```json
@@ -34,6 +36,7 @@
 }
 ```
 
+- [用户指定材料模式](../../SKILL.md#先分清内容依据)下，以下外部资料规则仅在用户明确要求补充或核验时启用；材料不足不自动上网。
 事实性动作规范、健康安全、次数、时长和专业关系必须来自用户材料或实际打开的可靠资料。优先官方指南、正式标准、专业组织、论文原文及一手说明；不得依赖模型参数记忆。搜索摘要只能定位资料，不能作为唯一证据。无法确认时删去该断言、降低为非事实表达，或向用户索取资料。
 
 ## 截止时间与提醒（硬要求）
@@ -112,7 +115,7 @@
 先压缩到独立审阅目录：
 
 ```bash
-pracmocli --env prod --agent "$AGENT_ID" images compress \
+pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" images compress \
   --manifest "$DRAFT_DIR"/action-images.json \
   -o "$DRAFT_DIR"/reviewed/action-images.json \
   "$DRAFT_DIR"/action.authoring.json
@@ -134,7 +137,7 @@ pracmocli --env prod --agent "$AGENT_ID" images compress \
 OCR 和视觉模型只能辅助，不能代替逐项比较。任何不确定、来源冲突、姿态歧义或安全问题都必须先修正并重新审阅。🛑 任何一项未通过都不得创建。
 
 ```bash
-pracmocli --env prod --agent "$AGENT_ID" images validate \
+pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" images validate \
   --stage reviewed \
   --type action \
   --manifest "$DRAFT_DIR"/reviewed/action-images.json \
@@ -146,13 +149,13 @@ pracmocli --env prod --agent "$AGENT_ID" images validate \
 reviewed 校验通过后运行：
 
 ```bash
-pracmocli --env prod --agent "$AGENT_ID" images finalize \
+pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" images finalize \
   --manifest "$DRAFT_DIR"/reviewed/action-images.json \
   --type action \
   -o "$DRAFT_DIR"/action.json \
   "$DRAFT_DIR"/action.authoring.json
 
-pracmocli --env prod --agent "$AGENT_ID" images validate --stage finalized --type action "$DRAFT_DIR"/action.json
+pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" images validate --stage finalized --type action "$DRAFT_DIR"/action.json
 ```
 
 最终化使用 `clientRequestId + assetId + reviewedSha256` 构造确定性 `practiceAssets` key，上传后重新下载比较哈希，再将 `asset://` 替换为 HTTPS `mediaUrl`。CLI 内置全部能力，无需 Python/Pillow/oss2 依赖，不得绕过最终化命令。
@@ -160,7 +163,7 @@ pracmocli --env prod --agent "$AGENT_ID" images validate --stage finalized --typ
 无 image block 的行动跳过压缩、审阅与最终化：直接写 `output/<slug>/action.json`（不经过 `action.authoring.json`），用同一命令校验通过后即可创建：
 
 ```bash
-pracmocli --env prod --agent "$AGENT_ID" images validate --stage finalized --type action "$DRAFT_DIR"/action.json
+pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" images validate --stage finalized --type action "$DRAFT_DIR"/action.json
 ```
 
 创建失败或超时后重用同一份 `action.json`；不要重新最终化、改变 URL 或请求 ID。`action-images.finalized.json` 是续传台账，不得发送给行动 API。
@@ -172,12 +175,12 @@ pracmocli --env prod --agent "$AGENT_ID" images validate --stage finalized --typ
 用户要求实际创建、目标甲程明确且所有适用门禁通过时：
 
 ```bash
-pracmocli --env prod --agent "$AGENT_ID" actions add "$TRACK_ID" "$DRAFT_DIR"/action.json
+pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" actions add "$TRACK_ID" "$DRAFT_DIR"/action.json
 ```
 
 这会调用 `POST /open/v1/learning-tracks/:trackId/actions`。`trackId` 必须来自当前 API Key 刚读取到的 active 甲程。本 skill 不含公开行动投稿/审核操作。
 
-该接口创建的行动默认状态为「已暂停」：不会生成打卡实例、不会发出提醒，也不占启用行动额度。`clientRequestId` 幂等重试返回的是同一份已暂停行动，不要重复创建。
+该接口创建的行动默认状态为「已暂停」。保存时检查每日创建额度，启用行动名额由服务端在恢复时检查。暂停期间不生成打卡实例或发送提醒。`clientRequestId` 幂等重试返回同一行动及其当前状态。恢复时若服务端提示启用名额已满，由用户在 App 调整已启用行动后再恢复。
 
 ## 幂等与反馈
 
@@ -203,8 +206,8 @@ pracmocli --env prod --agent "$AGENT_ID" actions add "$TRACK_ID" "$DRAFT_DIR"/ac
 ## 回读与恢复
 
 ```bash
-pracmocli --env prod --agent "$AGENT_ID" actions lookup "$TRACK_ID" "$CLIENT_REQUEST_ID"
-pracmocli --env prod --agent "$AGENT_ID" actions get "$TRACK_ID" "$ACTION_ID"
+pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" actions lookup "$TRACK_ID" "$CLIENT_REQUEST_ID"
+pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" actions get "$TRACK_ID" "$ACTION_ID"
 ```
 
 从创建响应或 `succeeded` 回执取得真实 `actionId`。回读核对甲程、状态、排期、模式及跟练的练阶。行动可能在 App 中被删除，因此未知写入的行动回执返回 `not_found` 时保留未知，先通过原回执、目录或 App 核对。详细规则见[提交回执与恢复](../read-back-and-recovery.md)。

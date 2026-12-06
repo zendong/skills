@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "pracmo-track-action@v1",
+  "clientRequestId": "example-action-puki-quick-qa",
+  "action": {
+    "timezone": "Asia/Shanghai",
+    "startDate": "2026-12-07",
+    "deadlineLocalTime": "21:00",
+    "gracePolicy": "two_hours",
+    "title": "统计标签 · 每周快问答",
+    "description": "每次完成一道题，并口头说明一个核对步骤。",
+    "scheduleType": "weekly_quota",
+    "scheduleConfigJson": "{\"targetCount\":1}",
+    "contentMode": "puki_generated",
+    "completionMode": "one_tap",
+    "generatedContentConfig": {
+      "schemaVersion": 1,
+      "type": "quick_qa",
+      "instruction": "围绕 Python 字典统计标签出一道题。给出可手算的小样本，答案写出频次和核对依据。不编造出处；无法确认时换题。",
+      "quickQa": {
+        "questionType": "single_choice"
+      }
+    },
+    "publicationMetadata": {
+      "audience": "已经会读取和更新 Python 字典的人",
+      "category": "skill",
+      "tags": [
+        "Python",
+        "计数"
+      ]
+    }
+  }
+}

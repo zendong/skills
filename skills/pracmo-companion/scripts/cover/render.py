@@ -6,10 +6,10 @@ from xml.etree import ElementTree
 import argparse, base64, io, json, re, shutil, struct, subprocess, tempfile, unicodedata
 W,H=1080,1440
 PALETTES={
- 'explore':('#F7F2E8','#152D50','#164DCE','#E7F0FF','见闻集'),
- 'workbook':('#FCD64F','#1C291E','#19553E','#FFF8D1','练习册'),
- 'action':('#142822','#F3FFDF','#D0F574','#264238','行动'),
- 'checklist':('#F2EDFA','#271C40','#5D35A4','#E4D9F5','清单'),
+ 'explore':('#F7F2E8','#152D50','#164DCE','#E7F0FF'),
+ 'workbook':('#FCD64F','#1C291E','#19553E','#FFF8D1'),
+ 'action':('#142822','#F3FFDF','#D0F574','#264238'),
+ 'checklist':('#F2EDFA','#271C40','#5D35A4','#E4D9F5'),
 }
 FAMILY="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif"
 def valid(s,n,optional=False):
@@ -39,7 +39,7 @@ def render(d, art=None):
     if set(d)-allowed: raise ValueError('未知字段')
     k=d['kind']
     if k not in PALETTES: raise ValueError('未知练法类别')
-    bg,fg,acc,tint,label=PALETTES[k]
+    bg,fg,acc,tint=PALETTES[k]
     lines=d['lines']
     if not isinstance(lines,list) or len(lines) not in (2,3): raise ValueError('标题请按语义断成 2–3 行')
     lines=[valid(s,15) for s in lines]
@@ -71,9 +71,8 @@ def render(d, art=None):
     def path(p,stroke,width=6): add(f'<path d="{p}" fill="none" stroke="{stroke}" stroke-width="{width}" stroke-linecap="round" stroke-linejoin="round"/>')
     def dot(x,y,r,fill): add(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{fill}"/>')
     rect(0,0,W,H,bg)
-    rect(80,82,172,66,acc,15)
-    tx(104,129,label,39,('#162822' if k=='action' else '#FFFFFF'))
-    path('M 80 192 H 1000',acc,3)
+    rect(80,108,87,9,acc,4)
+    path('M 80 173 H 1000',acc,3)
     for i,s in enumerate(lines): tx(76,334+i*(size+17),s,size,fg,800)
     if layout=='classic':
         shift=0 if len(lines)==3 else -70
@@ -117,15 +116,14 @@ def render(d, art=None):
             x=80+i*476
             rect(x,774,444,393,acc if i else tint,26)
             ink=('#142822' if k=='action' else bg) if i else fg
-            tx(x+38,873,f'0{i+1}',54,ink,800)
+            rect(x+38,849,56,7,ink,3)
             tx(x+38,1010,v,int(min(67,366/units(v))),ink,800)
             path(f'M {x+39} 1064 H {x+200}',ink,5)
     elif layout=='roadmap':
         for i,v in enumerate(points):
             y=756+i*138
             rect(80,y,920,114,tint,20)
-            dot(151,y+57,31,acc)
-            tx(136,y+73,str(i+1),38,'#142822' if k=='action' else bg,800)
+            dot(151,y+57,14,acc)
             tx(217,y+76,v,57,fg,800)
             if i<2: path(f'M 151 {y+115} V {y+137}',acc,4)
     elif layout=='concept':

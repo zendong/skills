@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1440" viewBox="0 0 1080 1440">
+<rect width="1080" height="1440" fill="#071d29"/>
+<g font-family="PingFang SC, Noto Sans CJK SC, sans-serif">
+<text x="75" y="115" font-size="33" fill="#a5dfd8" letter-spacing="7">两分钟读懂 · 天文</text>
+<text x="71" y="236" font-size="81" fill="#f7f3dd" font-weight="800">为什么总看到</text>
+<text x="71" y="340" font-size="92" fill="#f7f3dd" font-weight="800">月球同一面？</text>
+<circle cx="540" cy="795" r="270" fill="none" stroke="#73a5aa" stroke-width="4" stroke-dasharray="10 13"/>
+<path d="m724 586 28 14-5-31M746 974l-10 28 30-4M355 996l-28-13 5 32M330 615l9-29-31 5" fill="none" stroke="#73a5aa" stroke-width="6" stroke-linejoin="round"/>
+<circle cx="540" cy="795" r="106" fill="#126577"/>
+<path d="m503 700 24 39 51 7-20 30 31 31-53 8-20 45-28-25-14-46-37-16 26-47z" fill="#88cdaa"/>
+<text x="506" y="935" font-size="33" fill="#e1f6ed">地球</text>
+<g fill="#eee1b5">
+<circle cx="540" cy="525" r="48"/><circle cx="810" cy="795" r="48"/><circle cx="540" cy="1065" r="48"/><circle cx="270" cy="795" r="48"/>
+</g>
+<g fill="#e75c3a"><circle cx="540" cy="557" r="12"/><circle cx="778" cy="795" r="12"/><circle cx="540" cy="1033" r="12"/><circle cx="302" cy="795" r="12"/></g>
+<circle cx="91" cy="1225" r="13" fill="#e75c3a"/>
+<text x="118" y="1239" font-size="41" fill="#f7f3dd">看红点，每次都朝着地球。</text>
+<text x="77" y="1310" font-size="29" fill="#a5dfd8">同一颗月球的四个位置 · 示意不按比例</text>
+</g></svg>

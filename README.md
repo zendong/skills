@@ -12,7 +12,7 @@ npx skills add https://github.com/zendong/skills --skill pracmo-companion
 ```
 
 练成搭子通过 `pracmocli` 完成认证、读取甲程和练习册、创建内容与图片流水线
-（压缩、校验、OSS 直传、最终化）。**无需 Python / Pillow / oss2**：全部能力已内置到 CLI。
+（压缩、校验、OSS 直传、最终化）。常规 CLI 流程不依赖 Python；如需本地生成练场封面，封面模块有独立的渲染和压缩依赖。
 
 ```bash
 npm install -g @pracmo/pracmo-cli
@@ -24,8 +24,8 @@ pracmocli version
 国内 `pracmo-companion` 使用宿主的稳定 Agent 标识。把 `AGENT_ID` 设为当前宿主的标识，执行授权并在网页确认，再领取本地凭证。
 
 ```bash
-pracmocli --env prod --agent "$AGENT_ID" auth login
-pracmocli --env prod --agent "$AGENT_ID" auth status
+pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" auth login
+pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" auth status
 ```
 
 也可从对应 Agent 的专属页管理 Key，并由宿主的安全配置注入 `PRACMO_AGENT_API_KEY`。本地凭证按 Agent 与实际 API 地址隔离。详见[授权与甲程读取](skills/pracmo-companion/references/track-reading.md)。
