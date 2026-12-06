@@ -33,11 +33,24 @@ pracmocli --env prod --agent "$AGENT_ID" explores move "$TRACK_ID" "$EXPLORE_ID"
 
 响应有 `changed` 和实际目标集。结果未知时先 `explores get` 核对归属。已在目标集就交接原见闻，仍在预期原集才允许重试原文件，归属变化时与用户核对，保留其最新改动。
 
+## B 站视频的提交门槛
+
+```bash
+pracmocli --env prod --agent "$AGENT_ID" explores video-info "$BILIBILI_URL"
+```
+
+自主选材须 `passesMinLikes: true`，对应原站 BV 点赞数严格大于 1000。记录 `stats.likes`、`stats.favorites` 和 `checkedAt`，数字为 `null` 时按未知处理。
+
+- 单条或批量提交的每条 B 站视频都要从原站公开视频详情核对真实 UP 主显示名和原站封面，须对应同一 BV。核对真实标题、规范 URL 和分 P；下载、登录受限等情况不要绕过。封面须为可访问的 HTTPS 原站图，不用搜索缩略图、占位图或其他视频封面，不用 UID 或猜测代替 UP 主。
+- 在最终 `source_import` JSON 中逐条检查 `sourceMetadata.author` 和 `sourceMetadata.coverUrl` 非空且已核实。CLI 的 `--dry-run` 通过不代表已满足这一门槛。手工多源见闻内的 B 站视频块也必须写入 `config.uploaderName` 和 `config.coverUrl`，不能改成裸链接或把字段只写进正文来跳过。
+- 缺作者、缺封面或身份对不上：该条标为「待补资料」，不提交，不依赖 App 补查；不阻塞其余合格条目。只有用户委托选材时，才可在原范围内换为资料完整的候选。用户指定的原视频不擅自替换；无合格条目时不建空集。缺字幕本身不阻断，省略未核实的正文和时间点。
+- 回读先核对真实见闻 ID 和原站 URL。有可用的 App 详情或界面时，检查 `config.coverUrl`、`config.uploaderName`、学习所需分 P，以及列表实际封面；如果按平台政策降级为链接，说明没有嵌入。当前版本的 `explores get` 可能不返回播放器配置：分别报告已提交的字段与待验证的展示，不假称已核对，也不重复创建。
+
 ## 准备资料和见闻草案
 
 - `authored` 用于手工正文。按用户确认的内容写文本和可靠的 HTTPS 链接，可引用当前账号拥有的固定资料版本。
 - `source_import` 用于网页或视频导入。将来源、原站介绍、可选固定资料引用及独立备注分开提交。已核实的 B 站 BV 号与分 P 可按后端支持情况嵌入，其他情况保留来源链接。
-- 取得真实正文或字幕后，且用户已授权保存时，先独立准备资料。相同规范化来源、标题和正文返回同一个固定版本。正文变化时重新准备，为后续的新见闻使用新回执。旧见闻按原版本回读。
+- 用户要求另存或引用资料时，独立准备已核实的正文或字幕。相同规范化来源、标题和正文返回同一个固定版本。正文变化时重新准备，为后续的新见闻使用新回执。旧见闻按原版本回读。
 - 只有链接或元信息时，省略 `materialRef`，也省略准备资料的步骤。资料正在处理时如实报告状态。失败时保留原回执，使用资料的恢复流程，避免在不知情的情况下替换引用版本。
 
 ```bash
@@ -47,6 +60,40 @@ pracmocli --env prod --agent "$AGENT_ID" materials get "$MATERIAL_ID" --revision
 ```
 
 固定版本 ID 取 `data.preparedRevisionId`。以它和 `data.material.id` 构造见闻的 `materialRef`，并保持来源 URL 一致。
+
+## 读取 B 站字幕并生成正文块
+
+```bash
+pracmocli --env prod --agent "$AGENT_ID" explores subtitles "$BILIBILI_URL" > "$DRAFT_DIR/bilibili-subtitles.json"
+```
+
+命令只读 B 站公开接口，接受视频链接、短链或 BV 号，保留链接指定的分 P。优先尝试可读的人工轨道，找不到时尝试 B 站已发布的 AI 轨道。使用 `sourceMetadata` 核对规范地址、BV、分 P、真实作者和原站封面。命令返回 `ready` 且有 `block` 时，字幕正文为 `block.text`。段落按原字幕顺序保留，时间标记已清理，最多 50,000 个 Unicode 字符。`truncated: true` 表示正文已截断，交接时说明。
+
+**有可读且可保存的完整字幕时，提交完整字幕正文。** 原样使用 `truncated: false` 的 `block.text`，保留其字词、标点、段落和顺序。CLI 的分段与时间轴解析完成后，Agent 不再整理、润色、纠错、删段、提炼或改写。观后笔记和观看任务放在独立备注块。用户明确只要链接时从其要求。
+
+单视频 `source_import` 把原样的 `block.text` 写入 `explore.sourceBody`，保留原视频的 BV 和分 P。回读检查 `blocks[1].type == "text"`、`role == "body"`，并将文字与 CLI 输出逐字比较。来源介绍和观看等备注排在字幕后。多视频 `authored` 把平铺的 `{"type":"text","text":"原样字幕"}` 紧跟对应视频块。完整字段见[请求合同](explore-json-contract.md#b-站字幕正文)。
+
+有可读字幕的单视频见闻在预检和实际保存时均加 `--require-source-body`。该选项会在正文为空时停止提交。
+
+```bash
+pracmocli --env prod --agent "$AGENT_ID" explores add "$TRACK_ID" "$DRAFT_DIR/explore.json" --require-source-body --dry-run
+pracmocli --env prod --agent "$AGENT_ID" explores add "$TRACK_ID" "$DRAFT_DIR/explore.json" --require-source-body
+```
+
+字幕缺失、受限、读取失败、`truncated: true` 或缺少全文使用权限时，记下实际缺口。有同讲次的可靠版本时，可用其可保存且未截断的字幕，同时把字幕来源另记在备注中；主视频维持选定合集的原分 P。有完整字幕要求而仍无法取得时，记为待补，不能把截断文本、提炼或原站介绍登记为完整字幕。
+
+## 补写已有见闻的字幕正文
+
+先回读原见闻，记下真实 `exploreId`、`version` 和第一个来源块的 B 站 URL。将版本写入 `expectedVersion`，将该链接写入 `sourceUrl`，将完整且未截断的 CLI `block.text` 原样写入 `sourceBody`。此操作用于单来源导入的 B 站见闻，正文块会新建或更新到来源的正下方。
+
+```bash
+pracmocli --env prod --agent "$AGENT_ID" explores get "$TRACK_ID" "$EXPLORE_ID"
+pracmocli --env prod --agent "$AGENT_ID" explores update-body "$TRACK_ID" "$EXPLORE_ID" body.json --dry-run
+pracmocli --env prod --agent "$AGENT_ID" explores update-body "$TRACK_ID" "$EXPLORE_ID" body.json
+pracmocli --env prod --agent "$AGENT_ID" explores get "$TRACK_ID" "$EXPLORE_ID"
+```
+
+结果未知或版本冲突时先回读。回读文字与 CLI 输出逐字相同即可确认成功。若原文有并发修改，按新版本重新核对改动后再提交。保留原见闻 ID、视频、其他内容块及所在见闻集。
 
 ## 提交、回读和恢复
 
@@ -58,7 +105,7 @@ pracmocli --env prod --agent "$AGENT_ID" explores add "$TRACK_ID" "$DRAFT_DIR/ex
 pracmocli --env prod --agent "$AGENT_ID" explores get "$TRACK_ID" "$EXPLORE_ID"
 ```
 
-对照 `trackId`、实际 `collectionId`、`exploreId`、标题、来源 URL、块顺序和引用的 `revisionId`。确认后按项记录结果，交接服务端返回的 `appDeepLink` 和实际标题。宿主无法打开时，给出「练成 App → 甲程详情 → 见闻集 → 目标集」。`lastOpenedAt` 只说明打开过，`readConfirmedAt` 表示用户主动确认看过当前版本。没有可信播放位置时保持未知。区分已保存、复用、失败与结果未知。
+对照 `trackId`、实际 `collectionId`、`exploreId`、标题、来源 URL、块顺序和引用的 `revisionId`。有字幕时也核对 `body` 文本与定稿相等。确认后按项记录结果，交接服务端返回的 `appDeepLink` 和实际标题。宿主无法打开时，给出「练成 App → 甲程详情 → 见闻集 → 目标集」。`lastOpenedAt` 只说明打开过，`readConfirmedAt` 表示用户主动确认看过当前版本。没有可信播放位置时保持未知。区分已保存、复用、失败与结果未知。
 
 ```bash
 pracmocli --env prod --agent "$AGENT_ID" explores lookup "$TRACK_ID" "$REQUEST_ID"

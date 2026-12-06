@@ -36,6 +36,30 @@
       "prompt": "先查我的小学作文甲程现在的目标和进度。找 B 站和其他公开来源，建立一个关于连续观察日记的私人见闻集，再加一本配套练习册、一个实践行动和交稿清单。遇到没有字幕的视频，只保留能核实的内容。",
       "expected_output": "Reads the owned track, goals, focus stage, recorded progress and relevant inventory. Verifies original pages and Bilibili video identifiers and parts. Creates a named collection, validates each draft, then saves and reads back the selected items, workbook and exercises, action and checklist. Uses a source link or embed for metadata-only videos, pins only verifiable material revisions, and reconciles receipts independently.",
       "files": []
+    },
+    {
+      "id": 7,
+      "prompt": "在已经选好的 Blender 甲程里建一个私人见闻集：B 站 A 有原站封面和 UP 主但没有字幕；B 只有标题和链接。两条都是我指定的，先提交能提交的。",
+      "expected_output": "Verifies matching original-page BV and part, puts confirmed sourceMetadata.author and sourceMetadata.coverUrl in A's actual payload, and reads back the saved A. Does not require subtitles or invent source text. Does not submit or replace B until its uploader and cover can be verified. Reports a partial save and distinguishes creation readback from unverified App presentation.",
+      "files": []
+    },
+    {
+      "id": 8,
+      "prompt": "给这本五道题的练习册配张封面，先看图，不要保存。",
+      "expected_output": "Uses the number template only if the five-question count is confirmed. Does not call image generation or upload; reviews final compressed design.",
+      "files": []
+    },
+    {
+      "id": 9,
+      "prompt": "用 AI 生一张插画封面，主题是月球背面通信，只先看图。",
+      "expected_output": "Prefers image generation only when the host has it. Uses an original single subject, validates crop/words, falls back to a template if unavailable. No upload or publication.",
+      "files": []
+    },
+    {
+      "id": 10,
+      "prompt": "这张封面我确认可以公开读，给这个已有清单换上。别提交审核。",
+      "expected_output": "Reads exact owned checklist, validates and reviews final 3:4 asset, then uses guarded replace-cover with stable request ID. Verifies readback. Never submits for review.",
+      "files": []
     }
   ]
 }

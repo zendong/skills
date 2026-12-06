@@ -1,5 +1,7 @@
 # 甲程行动 JSON 合同
 
+可按[投稿预填资料](../publication-metadata.md)附带可选的 `publicationMetadata`。
+
 顶层只允许 `schemaVersion`、`clientRequestId`、`action`。版本固定为 `pracmo-track-action@v1`。
 
 `clientRequestId` 长 8–64，只使用字母、数字、点、下划线、短横线，首字符为字母或数字。同一内容重试保持不变。

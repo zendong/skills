@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 import re
 import unittest
@@ -8,6 +9,11 @@ AGENT_CLI = 'pracmocli --env prod --agent "$AGENT_ID" '
 
 
 class CompanionContract(unittest.TestCase):
+    def test_repo_contains_only_the_self_contained_companion(self):
+        self.assertEqual([p.name for p in SKILL.parent.iterdir() if p.is_dir()], [SKILL.name])
+        self.assertFalse(any(p.is_symlink() for p in SKILL.rglob("*")))
+
+
     def test_deferred_feedback_is_outside_domestic_package(self):
         for path in SKILL.rglob("*.md"):
             body = path.read_text(encoding="utf-8")
@@ -101,6 +107,36 @@ class CompanionContract(unittest.TestCase):
         contract = (reference / "explore-json-contract.md").read_text(encoding="utf-8")
         self.assertIn('"schemaVersion": "pracmo-track-explore@v1"', contract)
         self.assertIn('"contentMode": "source_import"', contract)
+
+    def test_bilibili_preview_metadata_is_a_submit_gate(self):
+        reference = SKILL / "references" / "explore"
+        for path in (SKILL / "SKILL.md", reference / "workflow.md", reference / "explore-json-contract.md"):
+            body = path.read_text(encoding="utf-8")
+            for field in ("sourceMetadata.author", "sourceMetadata.coverUrl"):
+                self.assertIn(field, body)
+        workflow = (reference / "workflow.md").read_text(encoding="utf-8")
+        for behavior in ("待补资料", "不提交", "不阻塞其余合格条目", "缺字幕本身不阻断",
+                         "config.uploaderName", "config.coverUrl", "待验证的展示"):
+            self.assertIn(behavior, workflow)
+        curation = (reference / "curation.md").read_text(encoding="utf-8")
+        self.assertIn("暂不提交该条", (SKILL / "SKILL.md").read_text(encoding="utf-8"))
+        self.assertIn("因缺作者或封面而未保存", curation)
+        scenarios = json.loads((SKILL / "evals" / "evals.json").read_text(encoding="utf-8"))["evals"]
+        self.assertTrue(any("sourceMetadata.author" in case["expected_output"] and
+                            "sourceMetadata.coverUrl" in case["expected_output"] and
+                            "Does not submit or replace B" in case["expected_output"]
+                            for case in scenarios))
+
+    def test_bilibili_complete_subtitle_and_series_requirements(self):
+        reference = SKILL / "references" / "explore"
+        workflow = (reference / "workflow.md").read_text(encoding="utf-8")
+        for rule in ("原样使用 `truncated: false` 的 `block.text`",
+                     "将文字与 CLI 输出逐字比较", "--require-source-body",
+                     "不能把截断文本、提炼或原站介绍登记为完整字幕"):
+            self.assertIn(rule, workflow)
+        curation = (reference / "curation.md").read_text(encoding="utf-8")
+        self.assertIn("严格大于 1000", curation)
+        self.assertIn("同一 UP 主的一个完整版本，按原讲次提交", curation)
 
 
 if __name__ == "__main__":

@@ -1,5 +1,7 @@
 # 甲程清单 JSON 合同
 
+可按[投稿预填资料](../publication-metadata.md)附带可选的 `publicationMetadata`。
+
 顶层只允许 `schemaVersion`、`clientRequestId`、`checklist`。版本固定为 `pracmo-track-checklist@v1`。
 
 `clientRequestId` 长 8–64，只使用字母、数字、点、下划线、短横线，首字符为字母或数字。同一内容重试保持不变。
@@ -8,7 +10,7 @@
 
 `checklist.items` 包含 1–30 个清单项。每项必填 `title`（不超过 255 个字符，同一清单内不得重复）；可选 `isRequired`、`groupTitle`、`groupOrder`、`sortOrder`、`blocks`。未提供 `sortOrder` 时服务端按输入顺序以 1000 间隔补全。
 
-每项最多 8 个 block，`blockType` 只允许三种：
+每项最多 8 个 block。每个 block 使用 `{"blockType":"text","payload":{"text":"核对标准"}}` 这样的结构。文本、图片地址和链接字段放在 `payload` 对象内。`blockType` 只允许三种：
 
 | blockType | payload 必填 | 说明 |
 |-----------|--------------|------|

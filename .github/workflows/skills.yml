@@ -20,5 +20,3 @@ jobs:
           python-version: "3.12"
       - name: 练成搭子单包契约测试
         run: python3 tests/test_companion_contract.py
-      - name: 六个 skill 的契约测试（区域隔离 + 跨区域结构对等）
-        run: python3 tests/test_skill_contract.py

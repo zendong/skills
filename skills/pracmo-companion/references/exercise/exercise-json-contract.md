@@ -21,7 +21,9 @@ Server 以 API Key 账号为 owner 保存练习；创建接口暂不接受公开
 - 查询练习册创建回执：`GET /open/v1/learning-tracks/:trackId/exercise-collections/requests/:clientRequestId`
 - 创建成品练习：`POST /open/v1/learning-tracks/:trackId/exercises`
 
-新建练习册时记录稳定的 `clientRequestId`。同一请求 ID 对不同名称或描述返回冲突。使用原负载重放时返回原册当前信息。`collections list` 按可用练习组和可作答题提供册级计数。
+可按[投稿预填资料](../publication-metadata.md)附带可选的 `publicationMetadata`。
+
+新建练习册时记录稳定的 `clientRequestId`。同一请求 ID 对不同名称、描述或投稿预填资料返回冲突。使用原负载重放时返回原册当前信息。`collections list` 按可用练习组和可作答题提供册级计数。
 
 最终练习请求的 `exercise.collectionId` 必须与已确认目的地一致。Server 对省略值保留旧客户端的默认册兼容，但本 skill 不得利用该兼容路径。成功响应的 `collection.collectionId` 是底层实际归属，必须回读核对。
 
