@@ -1,6 +1,13 @@
 # 授权与甲程读取
 
-本包面向练成国内账号，使用 `--env prod` 和 API 地址 `https://apis.pracmo.com/open/v1`。CLI 可通过 `npm install -g @pracmo/pracmo-cli` 安装。执行前检查 `pracmocli help` 中所需命令是否已随 CLI 提供。缺少命令时提示升级，或把可完成的工作留作草案。CLI 已识别命令但目标服务返回路由不存在时，记录缺少的能力和环境，继续能验证的只读查询与草案准备。
+本包面向练成国内账号，使用 `--env prod` 和 API 地址 `https://apis.pracmo.com/open/v1`。最低 CLI 版本为 0.1.12。使用官方 registry 的默认版本安装，安装后核对 `pracmocli version`。
+
+```bash
+npm install -g @pracmo/pracmo-cli --registry=https://registry.npmjs.org/
+pracmocli version
+```
+
+执行前可用 `pracmocli help` 核对命令。CLI 已识别命令但服务端尚未提供对应能力时，记录实际响应，继续可验证的只读查询与草案准备。
 
 ## 宿主授权
 

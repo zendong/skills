@@ -65,6 +65,17 @@ class CompanionContract(unittest.TestCase):
                             "确认无误后手动点击「恢复行动」", "按你的提醒设置发送打卡通知"):
             self.assertIn(instruction, workflow)
 
+    def test_action_recovered_receipt_handoff_uses_current_status(self):
+        entry = (SKILL / "SKILL.md").read_text(encoding="utf-8")
+        workflow = (SKILL / "references" / "action" / "workflow.md").read_text(encoding="utf-8")
+        recovery = (SKILL / "references" / "read-back-and-recovery.md").read_text(encoding="utf-8")
+        self.assertIn("只有当前为「已暂停」才提示手动恢复", entry)
+        for status in ("paused", "active", "ended", "archived", "unknown"):
+            self.assertRegex(workflow, rf"(?m)^\| `{status}`")
+        self.assertIn("回执的 `succeeded` 仅代表已创建", workflow)
+        self.assertIn("甲程归档后仍可按原请求查回执", recovery)
+        self.assertIn("旧记录缺少原请求摘要", recovery)
+
     def test_local_reference_links_and_agent_cli_examples_stay_inside_package(self):
         for path in SKILL.rglob("*.md"):
             with self.subTest(path=path.relative_to(SKILL)):
@@ -77,6 +88,8 @@ class CompanionContract(unittest.TestCase):
                     self.assertTrue(resolved.is_relative_to(SKILL))
                     self.assertTrue(resolved.is_file(), target)
                 for command in re.findall(r"(?m)^pracmocli .+$", text):
+                    if command == "pracmocli version":
+                        continue
                     self.assertTrue(command.startswith(AGENT_CLI), command)
 
     def test_release_skill_does_not_ship_other_endpoints_or_credentials(self):
