@@ -3,7 +3,7 @@ name: pracmo-companion
 description: "查询练成 App 的甲程目标、当前与关注阶段、近期进展和待续练习。把 B 站视频、公开网页、资料或对话收集成私人见闻集与见闻，也可创建练习册、练习、行动和清单，更新私人对象的封面与投稿资料。用户说练成搭子、甲程学到哪、搜素材或链接存成见闻集、在练成里出题、加行动或清单时使用。"
 metadata:
   author: evertrain
-  version: "0.2.10"
+  version: "0.2.11"
   cli_min_version: "0.1.13"
 ---
 
