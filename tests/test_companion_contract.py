@@ -92,6 +92,16 @@ class CompanionContract(unittest.TestCase):
                         continue
                     self.assertTrue(command.startswith(AGENT_CLI), command)
 
+    def test_default_cli_install_with_compatible_minimum(self):
+        entry = (SKILL / "SKILL.md").read_text(encoding="utf-8")
+        track = (SKILL / "references" / "track-reading.md").read_text(encoding="utf-8")
+        minimum = re.search(r'(?m)^  cli_min_version: "(\d+\.\d+\.\d+)"$', entry)
+        self.assertIsNotNone(minimum)
+        self.assertIn(f"CLI {minimum[1]} 或更新版本", entry)
+        self.assertIn(f"最低 CLI 版本为 {minimum[1]}。", track)
+        self.assertIn("npm install -g @pracmo/pracmo-cli --registry=https://registry.npmjs.org/", track)
+        self.assertNotIn("npm install -g @pracmo/pracmo-cli@", track)
+
     def test_release_skill_does_not_ship_other_endpoints_or_credentials(self):
         forbidden = (
             r"(?i)https?://(?:localhost|127\.0\.0\.1|apis[-.](?:pre|dev|staging)[-.]|apis\.pracmo\.app)",

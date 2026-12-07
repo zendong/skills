@@ -12,7 +12,7 @@ npx skills add https://github.com/zendong/skills --skill pracmo-companion
 ```
 
 练成搭子通过 `pracmocli` 完成认证、读取甲程和练习册、创建内容与图片流水线
-（压缩、校验、OSS 直传、最终化）。搭子需要 CLI 0.1.12 或更新版本。常规 CLI 流程不依赖 Python，可选封面模块有独立的渲染和压缩依赖。
+（压缩、校验、OSS 直传、最终化）。搭子需要 CLI 0.1.13 或更新版本。常规 CLI 流程不依赖 Python，可选封面模块有独立的渲染和压缩依赖。
 
 ```bash
 npm install -g @pracmo/pracmo-cli --registry=https://registry.npmjs.org/

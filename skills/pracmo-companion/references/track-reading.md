@@ -1,6 +1,6 @@
 # 授权与甲程读取
 
-本包面向练成国内账号，使用 `--env prod` 和 API 地址 `https://apis.pracmo.com/open/v1`。最低 CLI 版本为 0.1.12。使用官方 registry 的默认版本安装，安装后核对 `pracmocli version`。
+本包面向练成国内账号，使用 `--env prod` 和 API 地址 `https://apis.pracmo.com/open/v1`。最低 CLI 版本为 0.1.13。使用官方 npm registry 安装，安装后核对 `pracmocli version`。
 
 ```bash
 npm install -g @pracmo/pracmo-cli --registry=https://registry.npmjs.org/
@@ -13,6 +13,7 @@ pracmocli version
 
 1. 优先采用当前宿主已配置的 `PRACMO_AGENT_ID`。首次接入时使用宿主或集成方指定的稳定小写标识，之后复用同一值。一个宿主内的不同会话、设备与 Skill 共用这个标识。无法明确宿主标识时先确认，勿借用其他 Agent 的标识。把该值设为下列示例中的 `AGENT_ID`。
 2. 运行 `auth status`。尚未登录时运行 `auth login`，把生成的练成 HTTPS 授权链接给用户。用户在对应 Agent 的网页确认账号与授权后，使用同一标识运行 `auth status` 领取凭证。状态仍为 `pending` 时沿用现有授权链接。
+   - `auth status` 对当前凭证做服务端只读校验，只有校验通过才显示已连接。`invalid` 表示凭证未获授权，可重新授权。`unavailable` 表示暂时无法验证，待连接恢复后再检查。
 3. 使用手动集成时，用户可在 `https://www.pracmo.com/app/agents/<agent-id>/api-key` 登录、生成并查看 Key，由宿主的安全配置注入 `PRACMO_AGENT_API_KEY`。一对凭证与标识一起配置。对话、草案、命令参数与日志均不得包含 Key。
 4. 对联网命令始终显式使用 `--env prod` 并固定 `--base https://apis.pracmo.com/open/v1`，不让本地环境变量更换目的地。遇到凭证错误可用下列自检核对 `baseUrl`，已撤销的 Key 需重新授权。
 

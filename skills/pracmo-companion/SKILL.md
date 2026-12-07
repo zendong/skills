@@ -3,7 +3,8 @@ name: pracmo-companion
 description: "查询练成 App 的甲程目标、当前与关注阶段、近期进展和待续练习。把 B 站视频、公开网页、资料或对话收集成私人见闻集与见闻，也可创建练习册、练习、行动和清单，更新私人对象的封面与投稿资料。用户说练成搭子、甲程学到哪、搜素材或链接存成见闻集、在练成里出题、加行动或清单时使用。"
 metadata:
   author: evertrain
-  version: "0.2.9"
+  version: "0.2.10"
+  cli_min_version: "0.1.13"
 ---
 
 # 练成搭子
@@ -12,7 +13,7 @@ metadata:
 
 ## 连接与选择甲程
 
-先运行 `pracmocli version`，本 Skill 需要 CLI 0.1.12 或更新版本。缺少 CLI 或版本较低时按[授权与甲程读取](references/track-reading.md)更新。公开版只连接练成国内生产 API `https://apis.pracmo.com/open/v1`。认证、读取、写入与回读均将该地址显式传给 CLI，避免宿主覆盖。凭证由每位用户在自己的宿主授权。
+先运行 `pracmocli version`，本 Skill 需要 CLI 0.1.13 或更新版本。缺少 CLI 或版本较低时按[授权与甲程读取](references/track-reading.md)更新。公开版只连接练成国内生产 API `https://apis.pracmo.com/open/v1`。认证、读取、写入与回读均将该地址显式传给 CLI，避免宿主覆盖。凭证由每位用户在自己的宿主授权。
 
 按[授权与甲程读取](references/track-reading.md)确定宿主本身的稳定 `AGENT_ID`，后续读取、上传、提交与回读均使用同一个标识。
 
