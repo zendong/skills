@@ -19,6 +19,8 @@ npm install -g @pracmo/pracmo-cli --registry=https://registry.npmjs.org/
 pracmocli version
 ```
 
+宿主搜索、网页读取或 CLI 的外部来源读取失败时，搭子按需安装 Agent Reach 辅助取得公开证据。详见[公开检索回退](skills/pracmo-companion/references/explore/retrieval-tools.md)。
+
 ## 使用前准备
 
 国内 `pracmo-companion` 使用宿主的稳定 Agent 标识。把 `AGENT_ID` 设为当前宿主的标识，执行授权并在网页确认，再领取本地凭证。

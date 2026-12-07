@@ -1,19 +1,25 @@
-# 检索与原文工具备选
+# 公开检索与读取回退
 
-仅用于用户委托的公开内容发现。用户说「按我的材料生成」时默认不启用，不向外部服务提交私有材料、原文片段、带签名/鉴权的链接、令牌或个人信息。宿主自带搜索和读页够用时就用现成工具。
+宿主 Web 搜索或 fetch 缺失、被拒或无法取得需要的公开内容，或者 `pracmocli explores video-info`、`pracmocli explores subtitles` 读取外部来源失败时，启用 Agent Reach。它是按需安装的检索依赖。练成账号授权、私人对象回读、额度和提交失败按 CLI 的实际错误处理。
 
-| 卡在哪一步 | 可选工具 | 如何用 |
-| --- | --- | --- |
-| 宿主没有好用的检索，或 B 站站内候选太少 | [Agent Reach](https://github.com/Panniantong/Agent-Reach) | 多平台的工具调度层，不是新索引。它按渠道与动作调用上游、规范化结果；部分动作有备选。只启用任务所需的公开能力 |
-| 只缺独立、可按来源范围检索的服务 | [Exa Search](https://exa.ai/docs/reference/search) | 宿主已配且获准使用时，按站点与学习主题找公开候选；用原站核对作者、正文、版本与出处。不保证中文平台覆盖，不因返回摘要就视为已读 |
-| 已拿到公开文章 HTML，正文夹着导航广告 | [Trafilatura](https://github.com/adbar/trafilatura/blob/master/docs/quickstart.rst) | 在本地提取已取得的 HTML 正文和元数据，适合静态文章；它不是搜索引擎，不负责渲染客户端页面。核对遗漏的小标题、图表、公式和日期 |
-| 已有公开 URL，普通读取拿不到动态正文 | 宿主浏览器，或已配置的 [Playwright](https://playwright.dev/docs/intro) | 仅打开可正常浏览的公开页面，读取实际渲染的正文。已有浏览器就不用加 Playwright；不拿它绕登录、付费、验证码或平台限制 |
+## 检查并安装 Agent Reach
 
-## Agent Reach 何时用
+1. 运行 `agent-reach version`。已有可用安装时直接复用。缺少命令时，在允许执行终端命令和安装依赖的当前 Agent 环境中运行以下命令。缺少 `uv` 时，先按官方指南安装当前系统的用户级 `uv`。安装后命令仍不在 PATH 时，可用 `uv tool dir --bin` 查找可执行文件并用绝对路径继续。[官方安装指南](https://github.com/Panniantong/Agent-Reach/blob/main/docs/install.md)
 
-- 主线 [B 站适配器](https://github.com/Panniantong/Agent-Reach/blob/main/agent_reach/channels/bilibili.py) 的关键词搜索实际交给 `bili-cli`；详情先用 CLI，备选为 B 站公开详情接口。主线 [Web 适配器](https://github.com/Panniantong/Agent-Reach/blob/main/agent_reach/channels/web.py) 的搜索接 Exa，读公开 URL 先用 Jina Reader，再尝试 Exa。是否有备选取决于具体动作；不是每个站点都能搜，也不是每个请求都能读到正文。
-- 适合可运行 CLI 的本地 Agent，尤其当通用搜索找不到合适的 B 站课程。已装且经用户允许使用时，先确认当前版本及渠道能力；新版本可用 `agent-reach channels`，经授权执行联网验证时看该版本的 `check --help`。对允许的匿名渠道，可用 `agent-reach bilibili search "Blender 挂件 入门"` 找少量候选，再把规范 BV/URL 交给练成自己的 `explores video-info` 和 `explores subtitles` 核对同一 BV、分 P、封面、UP 主和证据。不要用候选记录替换最终字段，也不要用工具自动回退跨越平台限制。
-- [官方安装指南](https://github.com/Panniantong/Agent-Reach/blob/main/docs/install.md)供用户主动选择。Skill 不自动安装、更新或激活外部渠道，不复用已登录浏览器会话，不读取 Cookie 或索取密钥。上游部分渠道可能复用现有登录；无法确认能匿名执行时停止使用，改用公开原站。不要把 GitHub 有项目当作同名包可信的依据。
-- 公众号、知乎不承诺完整覆盖。优先找公开原文、作者页、机构官网或作者公开提供的同源版本；读不到就标待核或换源，不用缓存、镜像或其他后端绕过访问限制。
+   ```bash
+   uv tool install https://github.com/Panniantong/Agent-Reach/releases/latest/download/agent-reach.zip
+   agent-reach setup
+   ```
 
-统一记下原站链接、获取方式、已读的正文/字幕或内容锚点。搜索工具只负责找候选，选材、字段核验和保存仍用[本 Skill 的规则](curation.md)。限流时降频并停止连续重试；缺少足够证据就不录为精选。
+2. 运行 `agent-reach doctor` 核对环境，运行 `agent-reach channels` 查目标平台的动作和可用后端。当前版已安装但尚未初始化时，运行 `agent-reach setup`。旧版若没有 `channels`，运行 `agent-reach doctor --json`，按其已安装的渠道工具继续，例如用 `bili search` 搜 B 站或 `bili video` 读公开视频详情。宿主无法安装或目标渠道不可用时，记录具体缺口并继续处理可取得的证据。
+
+## 使用可用渠道补取证据
+
+- **找候选。** 按 `channels` 列出的目标平台和 `search` 动作检索。B 站示例是 `agent-reach bilibili search "观察日记 写法"`。普通网页用 `agent-reach web search "$PUBLIC_QUERY"`。公众号、知乎等平台覆盖不完整时，按授权范围找公开原文、作者页、机构官网或作者发布的同源版本。
+- **读原文。** 普通公开链接用 `agent-reach web read "$PUBLIC_URL"`。平台有明确的匿名读取动作时按该渠道使用。B 站视频详情用 `agent-reach bilibili read "$BVID"`，核对返回的同一 BV、标题、真实 UP 主、原站封面和互动量。分 P 以可核验的原站信息为准。只返回视频简介、搜索摘要或标题时，记录为候选或元信息。
+- **读字幕。** 先用练成 CLI 查用户指定的分 P。Agent Reach 的 B 站 `subtitle` 可能复用已登录会话，且当前上游实现只取 P1。自动回退只调用公开读取能力。确需已登录渠道时，由用户授权该会话的使用，且工具支持并能核对指定分 P 后才采用结果。缺少可读字幕时按[字幕正文规则](workflow.md#读取-b-站字幕并生成正文块)处理。
+- **验收。** 读 Agent Reach 输出的 `ok`、结果及 `error.hint`，记录原站链接、获取方式和实际读到的正文、字幕或内容锚点。只有同一来源的字段与证据能够核实，才可进入[选材](curation.md)或保存。限流时停止连续重试。
+
+只向外部工具传公开查询词和无鉴权参数的公开 URL。处理用户指定材料时，仅回退读取其指定的公开来源，扩大搜索范围须已有用户委托。遇到登录、付费、验证码、权限限制或明确的访问拒绝，保留缺口或在委托范围内寻找其他公开来源。私有材料、令牌、Cookie 和带签名的链接留在宿主。Agent Reach 的安装不会授予这些访问权限。
+
+还缺证据时，可用已配置的 Exa 按原站范围搜索，用宿主浏览器或已配置的 Playwright 阅读可公开访问的动态页面，或用 Trafilatura 在本地整理已取得的公开 HTML。按实际读到的正文确认作者、出处和内容锚点。[Exa Search](https://exa.ai/docs/reference/search) · [Playwright](https://playwright.dev/docs/intro) · [Trafilatura](https://github.com/adbar/trafilatura/blob/master/docs/quickstart.rst)

@@ -59,7 +59,7 @@ Skill 保存本类型的新私有练法时，按[投稿预填资料](../publicat
 {"type":"text","text":"字幕第一段\n\n字幕第二段"}
 ```
 
-单视频用 `contentMode: "source_import"`，将有权限保存且未截断的 `block.text` 原样写进 `explore.sourceBody`，并传入同一次读取的 `sourceMetadata`。同时携带 `collectionId`，可另带 `title` 和 `userNote`。`sourceBody` 只接受可定位到实际 BV 和分 P 的 B 站视频，和 `materialRef` 二选一。回读顺序为视频来源、字幕文字（`role: "body"`）、可选原站介绍、可选备注。
+单视频用 `contentMode: "source_import"`，将有权限保存且未截断的 `block.text` 原样写进 `explore.sourceBody`，并传入对应的 `sourceMetadata`。通过[公开检索回退](retrieval-tools.md)取得了可核验的完整原字幕时，也用本文字字段，元数据应仍能定位原视频的 BV 和分 P。超过正文上限时按[字幕正文规则](workflow.md#读取-b-站字幕并生成正文块)记为待补。同时携带 `collectionId`，可另带 `title` 和 `userNote`。`sourceBody` 只接受可定位到实际 BV 和分 P 的 B 站视频，和 `materialRef` 二选一。回读顺序为视频来源、字幕文字（`role: "body"`）、可选原站介绍、可选备注。
 
 ```json
 {

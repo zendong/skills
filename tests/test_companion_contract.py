@@ -180,6 +180,20 @@ class CompanionContract(unittest.TestCase):
         self.assertIn("严格大于 1000", curation)
         self.assertIn("同一 UP 主的一个完整版本，按原讲次提交", curation)
 
+    def test_external_retrieval_fallback_installs_agent_reach_on_demand(self):
+        entry = (SKILL / "SKILL.md").read_text(encoding="utf-8")
+        reference = SKILL / "references" / "explore"
+        tools = (reference / "retrieval-tools.md").read_text(encoding="utf-8")
+        self.assertIn("references/explore/retrieval-tools.md", entry)
+        for workflow in ("curation.md", "workflow.md", "explore-json-contract.md"):
+            self.assertIn("(retrieval-tools.md)", (reference / workflow).read_text(encoding="utf-8"))
+        self.assertIn("uv tool install https://github.com/Panniantong/Agent-Reach/releases/latest/download/agent-reach.zip", tools)
+        for command in ("agent-reach version", "agent-reach setup", "agent-reach channels",
+                        "agent-reach bilibili search", "agent-reach bilibili read",
+                        "agent-reach web search", "agent-reach web read"):
+            self.assertIn(command, tools)
+        self.assertNotIn("Skill 不自动安装", tools)
+
 
 if __name__ == "__main__":
     unittest.main()

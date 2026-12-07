@@ -39,7 +39,7 @@ pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" 
 pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" explores video-info "$BILIBILI_URL"
 ```
 
-自主选材须 `passesMinLikes: true`，对应原站 BV 点赞数严格大于 1000。记录 `stats.likes`、`stats.favorites` 和 `checkedAt`，数字为 `null` 时按未知处理。
+自主选材须核实原站 BV 点赞数严格大于 1000。练成 CLI 返回时检查 `passesMinLikes: true`，并记录 `stats.likes`、`stats.favorites` 和 `checkedAt`。CLI 未取得数据时，按[公开检索回退](retrieval-tools.md)读同一 BV 的公开详情，并记录原站数据及实际核对时间。缺少可核实的数字按未知处理。
 
 - 单条或批量提交的每条 B 站视频都要从原站公开视频详情核对真实 UP 主显示名和原站封面，须对应同一 BV。核对真实标题、规范 URL 和分 P；下载、登录受限等情况不要绕过。封面须为可访问的 HTTPS 原站图，不用搜索缩略图、占位图或其他视频封面，不用 UID 或猜测代替 UP 主。
 - 在最终 `source_import` JSON 中逐条检查 `sourceMetadata.author` 和 `sourceMetadata.coverUrl` 非空且已核实。CLI 的 `--dry-run` 通过不代表已满足这一门槛。手工多源见闻内的 B 站视频块也必须写入 `config.uploaderName` 和 `config.coverUrl`，不能改成裸链接或把字段只写进正文来跳过。
@@ -80,11 +80,11 @@ pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" 
 pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" explores add "$TRACK_ID" "$DRAFT_DIR/explore.json" --require-source-body
 ```
 
-字幕缺失、受限、读取失败、`truncated: true` 或缺少全文使用权限时，记下实际缺口。有同讲次的可靠版本时，可用其可保存且未截断的字幕，同时把字幕来源另记在备注中；主视频维持选定合集的原分 P。有完整字幕要求而仍无法取得时，记为待补，不能把截断文本、提炼或原站介绍登记为完整字幕。
+元数据或字幕读取失败时，按[公开检索回退](retrieval-tools.md)启用 Agent Reach，保留已经核实的字段。回退取得的字幕须能证明对应同一讲次和分 P，完整、可保存，才按实际取得的原文保存和回读。用同讲次的可靠公开版本时，把字幕来源另记在备注中，主视频维持选定合集的原分 P。字幕缺失、受限、读取失败、`truncated: true` 或缺少全文使用权限时，记下仍存在的实际缺口。有完整字幕要求而仍无法取得时，记为待补，不能把截断文本、提炼或原站介绍登记为完整字幕。
 
 ## 补写已有见闻的字幕正文
 
-先回读原见闻，记下真实 `exploreId`、`version` 和第一个来源块的 B 站 URL。将版本写入 `expectedVersion`，将该链接写入 `sourceUrl`，将完整且未截断的 CLI `block.text` 原样写入 `sourceBody`。此操作用于单来源导入的 B 站见闻，正文块会新建或更新到来源的正下方。
+先回读原见闻，记下真实 `exploreId`、`version` 和第一个来源块的 B 站 URL。将版本写入 `expectedVersion`，将该链接写入 `sourceUrl`，按上文规则将核实为同一讲次和分 P 的完整字幕正文原样写入 `sourceBody`。此操作用于单来源导入的 B 站见闻，正文块会新建或更新到来源的正下方。
 
 ```bash
 pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" explores get "$TRACK_ID" "$EXPLORE_ID"
@@ -93,7 +93,7 @@ pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" 
 pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" explores get "$TRACK_ID" "$EXPLORE_ID"
 ```
 
-结果未知或版本冲突时先回读。回读文字与 CLI 输出逐字相同即可确认成功。若原文有并发修改，按新版本重新核对改动后再提交。保留原见闻 ID、视频、其他内容块及所在见闻集。
+结果未知或版本冲突时先回读。回读文字与保存前已核实的字幕正文逐字相同即可确认成功。若原文有并发修改，按新版本重新核对改动后再提交。保留原见闻 ID、视频、其他内容块及所在见闻集。
 
 ## 提交、回读和恢复
 

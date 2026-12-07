@@ -33,6 +33,8 @@ pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" 
 
 用户委托「帮我找好内容」时走[全网专题发现与选材](references/explore/curation.md)，搜索用于发现，原文与可靠证据才用于取舍。适用于在此基础上继续生成见闻集、练习册、行动和清单。
 
+宿主 Web 检索或 fetch 被拒、读不到公开内容，或 `pracmocli` 的外部来源读取失败时，立即按[公开检索回退](references/explore/retrieval-tools.md)启用 Agent Reach。已有就直接用，缺失就在当前可安装依赖的 Agent 环境中安装后继续。用户指定公开链接时，回退先读取同一来源，其他来源仍按用户委托范围查找。
+
 ## 按意图选择工作流
 
 | 用户意图 | 读取与执行 |
@@ -53,7 +55,7 @@ pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" 
 
 创建并保存**私有**练习册、行动、清单或具名见闻集时，按[投稿预填资料](references/publication-metadata.md)预检并随同一请求写入适合谁、分类、标签，创建后回读；不等公开投稿才补。分类从同一环境的当期目录选；取不到有效分类时照预填指南处理，不伪造。封面可选。用户明确要求生图且当前环境有能力时优先生图；其余模板优先，但 Agent 可按内容[自由设计](references/practice-cover.md#自由设计不需要模板-id)。封面统一压缩、预览，经用户授权后用 CLI 上传并回读。
 
-**B 站见闻的提交门槛：** 自主选材只收录点赞数严格大于 1000 的视频，同时记录收藏数。逐条核实同一视频的真实 UP 主显示名和原站 HTTPS 封面，并写入 `sourceMetadata.author` 与 `sourceMetadata.coverUrl`。任一字段缺失或无法核实，暂不提交该条。用 `pracmocli explores subtitles` 读取同一分 P 的原站字幕，有可读且可保存的完整字幕时，必须把 CLI 返回的正文逐字写入视频下方的文字块，最多 50,000 个 Unicode 字符。完整合集整体通过精选检查时，用同一 UP 主的上传版本按原讲次收录。单条和批量收录均适用。
+**B 站见闻的提交门槛：** 自主选材只收录点赞数严格大于 1000 的视频，同时记录收藏数。逐条核实同一视频的真实 UP 主显示名和原站 HTTPS 封面，并写入 `sourceMetadata.author` 与 `sourceMetadata.coverUrl`。任一字段缺失或无法核实，暂不提交该条。优先用 `pracmocli explores subtitles` 读取同一分 P 的原站字幕。有可读且可保存的完整字幕时，按[字幕正文规则](references/explore/workflow.md#读取-b-站字幕并生成正文块)将正文逐字写入视频下方的文字块，最多 50,000 个 Unicode 字符。完整合集整体通过精选检查时，用同一 UP 主的上传版本按原讲次收录。单条和批量收录均适用。
 
 1. 查询、建议与草案只读。创建练习册、上传图片、准备资料或正式提交均须有相应的实际创建授权。
 2. 用户明确要求创建，且内容范围、归属与容器均明确时，可直接执行。出现歧义、换甲程或扩大写入范围时，确认变化部分。先完成模块的来源核对、本地校验与图片审阅，再执行获授权的上传和提交。
