@@ -44,7 +44,7 @@ pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" 
 - 单条或批量提交的每条 B 站视频都要从原站公开视频详情核对真实 UP 主显示名和原站封面，须对应同一 BV。核对真实标题、规范 URL 和分 P；下载、登录受限等情况不要绕过。封面须为可访问的 HTTPS 原站图，不用搜索缩略图、占位图或其他视频封面，不用 UID 或猜测代替 UP 主。
 - 在最终 `source_import` JSON 中逐条检查 `sourceMetadata.author` 和 `sourceMetadata.coverUrl` 非空且已核实。CLI 的 `--dry-run` 通过不代表已满足这一门槛。手工多源见闻内的 B 站视频块也必须写入 `config.uploaderName` 和 `config.coverUrl`，不能改成裸链接或把字段只写进正文来跳过。
 - 缺作者、缺封面或身份对不上：该条标为「待补资料」，不提交，不依赖 App 补查；不阻塞其余合格条目。只有用户委托选材时，才可在原范围内换为资料完整的候选。用户指定的原视频不擅自替换；无合格条目时不建空集。缺字幕本身不阻断，省略未核实的正文和时间点。
-- 回读先核对真实见闻 ID 和原站 URL。有可用的 App 详情或界面时，检查 `config.coverUrl`、`config.uploaderName`、学习所需分 P，以及列表实际封面；如果按平台政策降级为链接，说明没有嵌入。当前版本的 `explores get` 可能不返回播放器配置：分别报告已提交的字段与待验证的展示，不假称已核对，也不重复创建。
+- 回读先核对真实见闻 ID 和原站 URL。有可用的 App 详情或界面时，检查 `config.coverUrl`、`config.uploaderName`、学习所需分 P，以及列表实际封面。如果实际以外链保存，用自然语言说明。`explores get` 未返回播放器配置时，用自然语言说明待验证的展示效果，不重复创建。
 
 ## 准备资料和见闻草案
 
@@ -105,7 +105,7 @@ pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" 
 pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" explores get "$TRACK_ID" "$EXPLORE_ID"
 ```
 
-对照 `trackId`、实际 `collectionId`、`exploreId`、标题、来源 URL、块顺序和引用的 `revisionId`。有字幕时也核对 `body` 文本与定稿相等。确认后按项记录结果，交接服务端返回的 `appDeepLink` 和实际标题。宿主无法打开时，给出「练成 App → 甲程详情 → 见闻集 → 目标集」。`lastOpenedAt` 只说明打开过，`readConfirmedAt` 表示用户主动确认看过当前版本。没有可信播放位置时保持未知。区分已保存、复用、失败与结果未知。
+对照 `trackId`、实际 `collectionId`、`exploreId`、标题、来源 URL、块顺序和引用的 `revisionId`。有字幕时也核对 `body` 文本与定稿相等。确认后按项记录结果，按[打开已保存的对象](../read-back-and-recovery.md#打开已保存的对象)交接标题和服务端返回的 `appOpenUrl` 或 `appDeepLink`。宿主无法打开时，给出「练成 App → 甲程详情 → 见闻集 → 目标集」。`lastOpenedAt` 只说明打开过，`readConfirmedAt` 表示用户主动确认看过当前版本。没有可信播放位置时保持未知。区分已保存、复用、失败与结果未知。
 
 ```bash
 pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" explores lookup "$TRACK_ID" "$REQUEST_ID"

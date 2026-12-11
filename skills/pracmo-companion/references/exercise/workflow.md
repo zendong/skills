@@ -274,7 +274,7 @@ pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" 
 
 这会调用 `POST /open/v1/learning-tracks/:trackId/exercises`。`trackId` 和 `exercise.collectionId` 都只能来自刚读取或刚创建的 API 响应，不可臆造或从别人的分享内容复制。无图片时也应以 `--stage finalized` 校验最终请求。
 
-成功响应必须包含实际 `collection` 摘要。收到回执后按[练习回读](read-back-and-migration.md)核对题目及解析。核对其中的 `collectionId` 与目标一致；如果练习册在确认后已删除、停用、越权或不属于该甲程，重新读取列表并让用户重新确认，不得自动切换到默认册或其他同名册。
+成功响应必须包含实际 `collection` 摘要。收到回执后按[练习回读](read-back-and-migration.md)核对题目及解析。核对其中的 `collectionId` 与目标一致，然后按[打开已保存的对象](../read-back-and-recovery.md#打开已保存的对象)交接练习册或练习链接。如果练习册在确认后已删除、停用、越权或不属于该甲程，重新读取列表并让用户重新确认，不得自动切换到默认册或其他同名册。
 
 ## 原位替换既有题目图片
 
@@ -298,7 +298,7 @@ pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" 
 - 同一份内容重试必须保持相同 `clientRequestId` 和 JSON。
 - 相同 ID 换内容会返回冲突；内容实质修改后生成新 ID。
 - 写命令默认 HTTP 超时 120 秒。已知出题请求耗时较长时可设置 `PRACMO_HTTP_TIMEOUT_SECONDS=300`。退出码 4 时按[练习组回执](read-back-and-migration.md#核对练习组回执)核对原请求，保留请求 ID 和最终 JSON。
-- 成功后报告甲程标题、`trackId`、练习册名称、`collectionId`、练习标题、`exerciseId`、题目数和图片数，并说明内容归用户所有、后续可自行推进公开。
+- 创建成功后用练习册或练习名称和[打开已保存的对象](../read-back-and-recovery.md#打开已保存的对象)中的 Markdown 链接交接。需要手动入口时给出目标甲程和练习册名称。
 - 甲程不存在、已结束或不属于 API Key 用户时停止；不要自动换到其他甲程。
 
 ## 红线（绝不做）

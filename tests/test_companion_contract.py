@@ -76,6 +76,29 @@ class CompanionContract(unittest.TestCase):
         self.assertIn("甲程归档后仍可按原请求查回执", recovery)
         self.assertIn("旧记录缺少原请求摘要", recovery)
 
+    def test_created_objects_share_the_clickable_app_handoff(self):
+        recovery = (SKILL / "references" / "read-back-and-recovery.md").read_text()
+        for field in ("data.appOpenUrl", "data.appDeepLink", "Markdown 链接", "在练成 App 打开"):
+            self.assertIn(field, recovery)
+        self.assertLess(recovery.index("data.appOpenUrl"), recovery.index("data.appDeepLink"))
+        for kind in ("explore", "exercise", "action", "checklist"):
+            workflow = (SKILL / "references" / kind / "workflow.md").read_text()
+            self.assertIn("../read-back-and-recovery.md#打开已保存的对象", workflow)
+
+    def test_creation_confirmation_keeps_internal_receipt_data_out_of_replies(self):
+        recovery = (SKILL / "references" / "read-back-and-recovery.md").read_text()
+        self.assertIn("链接地址只放在 Markdown 链接目标中", recovery)
+        self.assertIn("内部字段名、对象 ID、请求 ID、原始状态枚举", recovery)
+        self.assertIn("原始 JSON、CLI 输出", recovery)
+        for kind in ("action", "checklist", "exercise"):
+            workflow = (SKILL / "references" / kind / "workflow.md").read_text()
+            feedback = workflow.split("## 幂等与反馈", 1)[1].split("\n## ", 1)[0]
+            self.assertNotRegex(feedback, r"(?m)^- 成功后报告.*`(?:trackId|actionId|checklistId|exerciseId|collectionId)`")
+        action = (SKILL / "references" / "action" / "workflow.md").read_text()
+        paused = next(line for line in action.splitlines() if line.startswith("| `paused` |"))
+        self.assertIn("恢复后才会按计划安排打卡", paused)
+        self.assertIn("按你的提醒设置发送打卡通知", paused)
+
     def test_local_reference_links_and_agent_cli_examples_stay_inside_package(self):
         for path in SKILL.rglob("*.md"):
             with self.subTest(path=path.relative_to(SKILL)):
