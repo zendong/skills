@@ -12,7 +12,7 @@
 
 - `self_directed`：用户自行完成；完成方式可为 `one_tap`、`text`、`rich_media`。
 - `puki_generated`：小璞准备轻阅读或快问答；完成方式为 `one_tap`，提供完整 `generatedContentConfig`。
-- `follow_along`：分层跟练；完成方式为 `one_tap`，提供 1–20 个可重复练阶、文字/图片 block 和可选检查点。
+- `follow_along` 是分层跟练，完成方式为 `one_tap`。提供至少 1 个可重复练阶、文字或图片 block 和可选检查点。每份跟练计划的上限为非会员 30 阶、有效会员 300 阶，以 Server 提交时返回的账号额度为准。
 
 明确标题、最小可观察行为、频率、时区、日期、截止时间、完成标准、进阶条件和安全边界。不要生成账号、甲程归属、打卡记录、守甲关系、审核状态或公开分类字段。
 
