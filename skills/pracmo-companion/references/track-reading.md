@@ -1,6 +1,6 @@
 # 授权与甲程读取
 
-本包面向练成国内账号，使用 `--env prod` 和 API 地址 `https://apis.pracmo.com/open/v1`。最低 CLI 版本为 0.1.13。使用官方 npm registry 安装，安装后核对 `pracmocli version`。
+本包面向练成国内账号，使用 `--env prod` 和 API 地址 `https://apis.pracmo.com/open/v1`。最低 CLI 版本为 0.1.14。该版本的本地预检支持超过 30 项的清单和超过 20 阶的跟练。跟练的实际账号额度由服务端校验。使用官方 npm registry 安装，安装后核对 `pracmocli version`。
 
 ```bash
 npm install -g @pracmo/pracmo-cli --registry=https://registry.npmjs.org/

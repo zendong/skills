@@ -118,10 +118,14 @@ class CompanionContract(unittest.TestCase):
     def test_default_cli_install_with_compatible_minimum(self):
         entry = (SKILL / "SKILL.md").read_text(encoding="utf-8")
         track = (SKILL / "references" / "track-reading.md").read_text(encoding="utf-8")
+        readme = (SKILL.parents[1] / "README.md").read_text(encoding="utf-8")
         minimum = re.search(r'(?m)^  cli_min_version: "(\d+\.\d+\.\d+)"$', entry)
         self.assertIsNotNone(minimum)
+        self.assertGreaterEqual(tuple(map(int, minimum[1].split("."))), (0, 1, 14),
+                                "extended checklists and follow plans require the new local validator")
         self.assertIn(f"CLI {minimum[1]} 或更新版本", entry)
         self.assertIn(f"最低 CLI 版本为 {minimum[1]}。", track)
+        self.assertIn(f"CLI {minimum[1]} 或更新版本", readme)
         self.assertIn("npm install -g @pracmo/pracmo-cli --registry=https://registry.npmjs.org/", track)
         self.assertNotIn("npm install -g @pracmo/pracmo-cli@", track)
 

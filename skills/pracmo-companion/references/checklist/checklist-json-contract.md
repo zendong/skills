@@ -8,7 +8,7 @@ Skill 保存本类型的新私有练法时，按[投稿预填资料](../publicat
 
 清单必填：`checklist.title`。可选：`checklist.scene`、`checklist.whenToUse`、`checklist.description`。`title` 不超过 200 个字符，`scene` 不超过 500，`whenToUse` 不超过 1000，`description` 不超过 2000。
 
-`checklist.items` 包含 1–30 个清单项。每项必填 `title`（不超过 255 个字符，同一清单内不得重复）；可选 `isRequired`、`groupTitle`、`groupOrder`、`sortOrder`、`blocks`。未提供 `sortOrder` 时服务端按输入顺序以 1000 间隔补全。
+`checklist.items` 至少包含一个清单项。每项必填 `title`（最多 255 个字符，同一清单内须唯一），可选 `isRequired`、`groupTitle`、`groupOrder`、`sortOrder`、`blocks`。未提供 `sortOrder` 时，服务端按输入顺序以 1000 为间隔补全。
 
 每项最多 8 个 block。每个 block 使用 `{"blockType":"text","payload":{"text":"核对标准"}}` 这样的结构。文本、图片地址和链接字段放在 `payload` 对象内。`blockType` 只允许三种：
 
